@@ -22,8 +22,7 @@ Arbeitsweise, Befehle, Konventionen und offene Punkte zusammen. Details zur Meth
 ## Arbeitsweise mit dem Nutzer
 
 - **Sprache:** Antworten, Doku und Commit-Messages auf **Deutsch**.
-- Anweisungen kommen knapp, z. B. „commit push“, „preview Cam_West anzeigen“. „Erker“ meint die
-  Schleppgaube auf der westlichen Dachfläche.
+- Anweisungen kommen knapp, z. B. „commit push“, „preview Cam_West anzeigen“.
 - **Vorschau:** Nur die betroffene Kamera rendern und das Bild dann öffnen
   (macOS: `open -a Preview renders/<Datei>.png`).
 - **Experimente** (z. B. Vorschau der Abendszenen) in einer Kopie des Skripts außerhalb des Repos
@@ -32,7 +31,7 @@ Arbeitsweise, Befehle, Konventionen und offene Punkte zusammen. Details zur Meth
 - **Commits und Pushes nur auf ausdrückliche Anweisung.**
 - **Rückfragen**, wenn der Plan mehrdeutig ist (z. B. welcher Schornstein gemeint ist).
 - Änderungen, die rückgängig gemacht werden können sollen, als **Schalter** einbauen
-  (Beispiele: `--west=plan|foto`, `--erker=schlank|flach|nein`, `--zeit=abend|daemmerung`).
+  (Beispiele: `--west=plan|foto`, `--schleppgaube=schlank|flach|nein`, `--zeit=abend|daemmerung`).
 
 ## Umgebung und Befehle
 
@@ -48,7 +47,7 @@ blender -b -P build_house.py -- --render
 blender -b -P build_house.py -- --render --cams=Cam_West,Cam_Ost
 # Varianten
 blender -b -P build_house.py -- --west=plan          # Westseite aus dem Grundriss statt Foto
-blender -b -P build_house.py -- --erker=flach        # Erker: schlank (Standard) | flach | nein
+blender -b -P build_house.py -- --schleppgaube=flach   # Schleppgaube: schlank (Standard) | flach | nein
 blender -b -P build_house.py -- --render --preview   # wenige Samples, halbe Auflösung
 blender -b -P build_house.py -- --render --eevee     # EEVEE, Dateien mit Zusatz _eevee
 
@@ -112,13 +111,13 @@ blender -b schwen6.blend -P render_abend_sw.py -- --render --view=no --zeit=daem
 
 Das Verfahren (Pixelraster) ist im README unter „Fotovermessung“ beschrieben.
 
-### Erker (Schleppgaube, Westseite)
+### Schleppgaube (Westseite)
 
-- Nach dem Luftbild `renders/erker.png` (oben = Norden). Parameter `EK_*` in `build_house.py` direkt
+- Nach dem Luftbild `renders/schleppgaube.png` (oben = Norden). Parameter `SG_*` in `build_house.py` direkt
   nach den Dachfenstern.
 - Standard `schlank`: x 5,40–11,40, Front 0,90 m hinter der Wand, Gaubendach schließt bei y = 6,60 an,
   Bekleidung Schiefer (`M_SLATE`), drei gleiche Fenster 0,90 × 0,90 m ohne Sprossen, Zinkbleche.
-- `flach` ist die erste, längere Fassung; `nein` lässt den Erker weg.
+- `flach` ist die erste, längere Fassung; `nein` lässt die Schleppgaube weg.
 
 ### Schornstein
 

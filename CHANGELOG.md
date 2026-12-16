@@ -12,7 +12,7 @@
 ## 0.2 – 2026-12-16
 
 Süd-, Ost- und Westseite sind jetzt aus den Fotos vermessen (Pixelraster, siehe README). Neu sind der
-Erker auf der Westseite des Dachs und zwei fotorealistische Abendszenen.
+die Schleppgaube auf der Westseite des Dachs und zwei fotorealistische Abendszenen.
 
 ### Südseite
 
@@ -36,14 +36,15 @@ Die Werte stammen aus `westseite.jpeg`. Mit `--west=plan` gelten wieder die Grun
 - **Drempel:** drei hohe Nischen dicht unter der Traufe. Das DG-Fenster ist aus dem Plan übernommen.
 - **Fallrohr:** Das Fallrohr am Südende steht etwa 2,2 m vom Giebel entfernt.
 
-### Erker (Westseite Dach)
+### Schleppgaube (Westseite Dach)
 
-Lage und Form stammen aus dem Luftbild `renders/erker.png`. Umschalten mit `--erker=schlank|flach|nein`.
+Lage und Form stammen aus dem Luftbild `renders/schleppgaube.png`. Umschalten mit
+`--schleppgaube=schlank|flach|nein`.
 
-- Schleppgaube, 6,0 m lang, Front 0,9 m hinter der Westwand, Gaubendach mit Anschluss kurz unter dem First.
+- 6,0 m lang, Front 0,9 m hinter der Westwand, Gaubendach mit Anschluss kurz unter dem First.
 - Front und Wangen mit Schiefer, Eckwinkel und Fensterbänke aus Zink, Rinne am Gaubendach.
 - Drei gleiche Fenster ohne Sprossen, 0,90 × 0,90 m, gleichmäßig verteilt.
-- `--erker=flach` ist die erste, längere und niedrigere Fassung (7,0 m, Fenster 1,10 m breit).
+- `--schleppgaube=flach` ist die erste, längere und niedrigere Fassung (7,0 m, Fenster 1,10 m breit).
 
 ### Abendszenen
 

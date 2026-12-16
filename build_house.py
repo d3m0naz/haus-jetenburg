@@ -9,7 +9,7 @@ Aufruf:
     blender -b -P build_house.py -- --render     # zusätzlich Vorschau-Renderings in renders/
     blender -b -P build_house.py -- --render --cams=Cam_Totale_Nord,Cam_Totale_Sued   # nur ausgewählte Kameras
     --west=plan stellt die Westseite auf die Grundriss-Werte zurück (Standard --west=foto, aus westseite.jpeg)
-    --erker=schlank|flach|nein: Erker (Schleppgaube) auf der Westseite des Dachs (Standard schlank)
+    --schleppgaube=schlank|flach|nein: Schleppgaube auf der Westseite des Dachs (Standard schlank)
     Weitere Optionen: --eevee (schnelle Vorschau statt Cycles), --preview (Cycles, wenige Samples, halbe Auflösung)
     EEVEE-Bilder bekommen den Zusatz _eevee im Dateinamen.
 
@@ -165,7 +165,7 @@ M_ARCH = mat_pattern("Klinker_Bogen", (0.40, 0.13, 0.07), (0.33, 0.10, 0.06), MO
 M_ROOF = mat_pattern("Dachziegel", (0.15, 0.042, 0.028), (0.11, 0.032, 0.022), (0.08, 0.03, 0.02),
                      0.24, 0.235, 0.008, 'roof', rough=0.7, bump=0.6)
 M_SLATE = mat_pattern("Schiefer", (0.050, 0.055, 0.065), (0.035, 0.040, 0.048), (0.015, 0.016, 0.018),
-                      0.25, 0.10, 0.004, 'wall', rough=0.45, bump=0.5)   # Erker-Bekleidung
+                      0.25, 0.10, 0.004, 'wall', rough=0.45, bump=0.5)   # Bekleidung der Schleppgaube
 M_PLASTER = mat_plain("Putz_Gesims", (0.52, 0.50, 0.44), 0.8)
 M_WHITE = mat_plain("Rahmen_weiss", (0.85, 0.85, 0.84), 0.4)
 M_GLASS = mat_plain("Glas", (0.015, 0.018, 0.02), 0.02)
@@ -788,81 +788,81 @@ for i, (x0, x1) in enumerate(((7.10, 7.89), (8.10, 8.89)), 1):
     mb.xprism([(v.y, v.z) for v in q], x0 + 0.06, x1 - 0.06, mi=1)
     mb.finish(C_ROOF)
 
-# Erker (Schleppgaube) auf Dachseite A (West), nach dem Luftbild renders/erker.png:
+# Schleppgaube auf Dachseite A (West), nach dem Luftbild renders/schleppgaube.png:
 #   Front ca. 1,2 m hinter der Wand, Länge x ≈ 4,9–11,9 (aus der Lage zum Schornstein und den Giebeln),
 #   flaches Gaubendach, das kurz unter dem First in die Dachfläche läuft (Nordwange als dunkler Keil).
 #   Front und Wangen mit Schiefer bekleidet, drei gleiche Fenster (0,90 m hoch, ohne Sprossen),
 #   gleichmäßig verteilt; die Fronthöhe ergibt sich aus den Fenstern.
-#   Varianten: --erker=schlank (Standard: kürzer, höhere Front mit Brüstung, schmalere Fenster),
-#              --erker=flach (erste Fassung, 7 m lang), --erker=nein (ohne Erker)
-ERKER_VAR = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--erker=")), "schlank")
-ERKER = ERKER_VAR != "nein"
-_EK = {   # Länge (x0, x1), Front hinter der Wand, Fensterbreite, Brüstung, Dicke Gaubendach
+#   Varianten: --schleppgaube=schlank (Standard: kürzer, höhere Front mit Brüstung, schmalere Fenster),
+#              --schleppgaube=flach (erste Fassung, 7 m lang), --schleppgaube=nein (ohne Schleppgaube)
+SG_VAR = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--schleppgaube=")), "schlank")
+SCHLEPPGAUBE = SG_VAR != "nein"
+_SG = {   # Länge (x0, x1), Front hinter der Wand, Fensterbreite, Brüstung, Dicke Gaubendach
     "flach":   dict(x=(4.90, 11.90), back=1.20, wb=1.10, br=0.10, t=0.12, trim=False),
     "schlank": dict(x=(5.40, 11.40), back=0.90, wb=0.90, br=0.30, t=0.10, trim=True),
-}[ERKER_VAR if ERKER_VAR in ("flach",) else "schlank"]
-EK_X0, EK_X1 = _EK["x"]             # Wangen (Außenflächen)
-EK_YF = W - _EK["back"]             # Front (Außenfläche der Bekleidung)
-EK_YT = 6.60                        # Anschluss OK Gaubendach an die Dachfläche (horizontal)
-EK_T = _EK["t"]                     # Dicke Gaubendach
-EK_OV, EK_OS = 0.15, 0.10           # Überstand Front / Seiten
-EK_WH, EK_WB = 0.90, _EK["wb"]      # Fensterhöhe / -breite
-EK_BR, EK_ST = _EK["br"], 0.16      # Bekleidung unter / über den Fenstern (oben: Überstand + Rinne)
-EK_H = EK_BR + EK_WH + EK_ST + EK_T  # Dachhaut bis OK Gaubendach an der Front (1,28 / 1,46 m)
-EK_N = 3                            # Anzahl Fenster, gleiche Abstände
-_gap = (EK_X1 - EK_X0 - EK_N * EK_WB) / (EK_N + 1)
-EK_WIN = [(EK_X0 + _gap + i * (EK_WB + _gap), EK_X0 + (i + 1) * (EK_WB + _gap)) for i in range(EK_N)]
-if ERKER:
-    zr = roof_top(EK_YF)                     # Dachhaut an der Front
-    zt = zr + EK_H                           # OK Gaubendach an der Front
-    s = (Z_FIRST + YC - zt - EK_YT) / (EK_YF - EK_YT)   # Neigung Gaubendach (tan)
+}[SG_VAR if SG_VAR in ("flach",) else "schlank"]
+SG_X0, SG_X1 = _SG["x"]             # Wangen (Außenflächen)
+SG_YF = W - _SG["back"]             # Front (Außenfläche der Bekleidung)
+SG_YT = 6.60                        # Anschluss OK Gaubendach an die Dachfläche (horizontal)
+SG_T = _SG["t"]                     # Dicke Gaubendach
+SG_OV, SG_OS = 0.15, 0.10           # Überstand Front / Seiten
+SG_WH, SG_WB = 0.90, _SG["wb"]      # Fensterhöhe / -breite
+SG_BR, SG_ST = _SG["br"], 0.16      # Bekleidung unter / über den Fenstern (oben: Überstand + Rinne)
+SG_H = SG_BR + SG_WH + SG_ST + SG_T  # Dachhaut bis OK Gaubendach an der Front (1,28 / 1,46 m)
+SG_N = 3                            # Anzahl Fenster, gleiche Abstände
+_gap = (SG_X1 - SG_X0 - SG_N * SG_WB) / (SG_N + 1)
+SG_WIN = [(SG_X0 + _gap + i * (SG_WB + _gap), SG_X0 + (i + 1) * (SG_WB + _gap)) for i in range(SG_N)]
+if SCHLEPPGAUBE:
+    zr = roof_top(SG_YF)                     # Dachhaut an der Front
+    zt = zr + SG_H                           # OK Gaubendach an der Front
+    s = (Z_FIRST + YC - zt - SG_YT) / (SG_YF - SG_YT)   # Neigung Gaubendach (tan)
 
     def ek_top(y):                           # OK Gaubendach
-        return zt + s * (EK_YF - y)
+        return zt + s * (SG_YF - y)
 
     def ek_meet(dz):                         # Schnitt der um dz abgesenkten Gaubendach-Linie mit der Dachhaut
-        return (Z_FIRST + YC - (zt - dz) - s * EK_YF) / (1 - s)
+        return (Z_FIRST + YC - (zt - dz) - s * SG_YF) / (1 - s)
 
-    yi = ek_meet(EK_T)                       # Unterseite Gaubendach trifft die Dachfläche
-    zu = zt - EK_T                           # UK Gaubendach an der Front
+    yi = ek_meet(SG_T)                       # Unterseite Gaubendach trifft die Dachfläche
+    zu = zt - SG_T                           # UK Gaubendach an der Front
     rec = 0.06                               # Bekleidungsdicke = Fensterlaibung
     # Gaubenkörper (Wangen) und Front, Schieferbekleidung
-    mb = MB("Erker_West", [M_SLATE, M_WHITE, M_GLASS, M_ZINC])
-    mb.xprism([(EK_YF - rec, zr - 0.20), (EK_YF - rec, zu), (yi, roof_top(yi))], EK_X0, EK_X1)
+    mb = MB("Schleppgaube_West", [M_SLATE, M_WHITE, M_GLASS, M_ZINC])
+    mb.xprism([(SG_YF - rec, zr - 0.20), (SG_YF - rec, zu), (yi, roof_top(yi))], SG_X0, SG_X1)
     # Frontbekleidung mit Fensteröffnungen
-    wz0, wz1 = zr + EK_BR, zu - EK_ST
-    mb.wbox(EK_X0, EK_X1, EK_YF - rec, EK_YF, zr - 0.20, wz0)
-    mb.wbox(EK_X0, EK_X1, EK_YF - rec, EK_YF, wz1, zu)
-    xs = [EK_X0] + [v for w_ in EK_WIN for v in w_] + [EK_X1]
+    wz0, wz1 = zr + SG_BR, zu - SG_ST
+    mb.wbox(SG_X0, SG_X1, SG_YF - rec, SG_YF, zr - 0.20, wz0)
+    mb.wbox(SG_X0, SG_X1, SG_YF - rec, SG_YF, wz1, zu)
+    xs = [SG_X0] + [v for w_ in SG_WIN for v in w_] + [SG_X1]
     for xa, xb in zip(xs[0::2], xs[1::2]):
-        mb.wbox(xa, xb, EK_YF - rec, EK_YF, wz0, wz1)
+        mb.wbox(xa, xb, SG_YF - rec, SG_YF, wz0, wz1)
     fw = 0.05
-    for (xa, xb) in EK_WIN:                  # Blendrahmen weiß, Glas
-        y0, y1 = EK_YF - rec, EK_YF - 0.015
+    for (xa, xb) in SG_WIN:                  # Blendrahmen weiß, Glas
+        y0, y1 = SG_YF - rec, SG_YF - 0.015
         mb.wbox(xa, xb, y0, y1, wz0, wz0 + fw, mi=1)
         mb.wbox(xa, xb, y0, y1, wz1 - fw, wz1, mi=1)
         mb.wbox(xa, xa + fw, y0, y1, wz0 + fw, wz1 - fw, mi=1)
         mb.wbox(xb - fw, xb, y0, y1, wz0 + fw, wz1 - fw, mi=1)
-        mb.wbox(xa + fw, xb - fw, EK_YF - 0.045, EK_YF - 0.040, wz0 + fw, wz1 - fw, mi=2)
-        if _EK["trim"]:                      # Fensterbank Zink
-            mb.wbox(xa - 0.03, xb + 0.03, EK_YF - rec, EK_YF + 0.05, wz0 - 0.03, wz0, mi=3)
-    if _EK["trim"]:                          # Eckwinkel Zink an den Frontkanten
-        for xa, xb in ((EK_X0 - 0.01, EK_X0 + 0.05), (EK_X1 - 0.05, EK_X1 + 0.01)):
-            mb.wbox(xa, xb, EK_YF - 0.05, EK_YF + 0.01, zr - 0.05, zu, mi=3)
+        mb.wbox(xa + fw, xb - fw, SG_YF - 0.045, SG_YF - 0.040, wz0 + fw, wz1 - fw, mi=2)
+        if _SG["trim"]:                      # Fensterbank Zink
+            mb.wbox(xa - 0.03, xb + 0.03, SG_YF - rec, SG_YF + 0.05, wz0 - 0.03, wz0, mi=3)
+    if _SG["trim"]:                          # Eckwinkel Zink an den Frontkanten
+        for xa, xb in ((SG_X0 - 0.01, SG_X0 + 0.05), (SG_X1 - 0.05, SG_X1 + 0.01)):
+            mb.wbox(xa, xb, SG_YF - 0.05, SG_YF + 0.01, zr - 0.05, zu, mi=3)
     mb.finish(C_ROOF)
     # Gaubendach mit Überstand, Ziegel oben, Holz unten
-    yfe = EK_YF + EK_OV
-    mb = MB("Erker_West_Dach", [M_ROOF, M_WOOD])
-    mb.xprism([(yfe, ek_top(yfe)), (EK_YT, ek_top(EK_YT)), (yi, roof_top(yi)), (yfe, ek_top(yfe) - EK_T)],
-              EK_X0 - EK_OS, EK_X1 + EK_OS)
+    yfe = SG_YF + SG_OV
+    mb = MB("Schleppgaube_West_Dach", [M_ROOF, M_WOOD])
+    mb.xprism([(yfe, ek_top(yfe)), (SG_YT, ek_top(SG_YT)), (yi, roof_top(yi)), (yfe, ek_top(yfe) - SG_T)],
+              SG_X0 - SG_OS, SG_X1 + SG_OS)
     ob = mb.finish(C_ROOF)
     for p in ob.data.polygons:
         p.material_index = 0 if p.normal.z > 0.5 else 1
     # Traufbrett und Rinne am Gaubendach
-    mb = MB("Erker_West_Traufe", [M_VERGE, M_ZINC])
-    mb.wbox(EK_X0 - EK_OS, EK_X1 + EK_OS, yfe, yfe + 0.025, ek_top(yfe) - EK_T - 0.02, ek_top(yfe) + 0.01)
-    mb.cyl((EK_X0 - EK_OS, yfe + 0.08, ek_top(yfe) - EK_T + 0.01),
-           (EK_X1 + EK_OS, yfe + 0.08, ek_top(yfe) - EK_T + 0.01), 0.05, 10, mi=1)
+    mb = MB("Schleppgaube_West_Traufe", [M_VERGE, M_ZINC])
+    mb.wbox(SG_X0 - SG_OS, SG_X1 + SG_OS, yfe, yfe + 0.025, ek_top(yfe) - SG_T - 0.02, ek_top(yfe) + 0.01)
+    mb.cyl((SG_X0 - SG_OS, yfe + 0.08, ek_top(yfe) - SG_T + 0.01),
+           (SG_X1 + SG_OS, yfe + 0.08, ek_top(yfe) - SG_T + 0.01), 0.05, 10, mi=1)
     mb.finish(C_ROOF)
 
 # Schornsteine (Schnitt A-B; Lage aus den Schornstein-Symbolen im EG-Grundriss)

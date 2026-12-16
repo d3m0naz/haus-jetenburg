@@ -21,7 +21,7 @@ sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind
 | `CHANGELOG.md` | Änderungen je Version |
 | `HANDOVER.md` | Übergabe an andere LLMs: Arbeitsweise, Befehle, Konventionen, offene Punkte |
 | `prompt.txt` | Gesammelte Änderungswünsche an den Fassaden |
-| `renders/erker.png` | Luftbildausschnitt, Grundlage für den Erker |
+| `renders/schleppgaube.png` | Luftbildausschnitt, Grundlage für die Schleppgaube |
 
 ## Voraussetzungen
 
@@ -49,8 +49,8 @@ blender -b -P build_house.py -- --render --eevee
 # Westseite mit den Grundriss-Werten statt der Foto-Vermessung (Standard: --west=foto)
 blender -b -P build_house.py -- --render --cams=Cam_West --west=plan
 
-# Erker auf der Westseite des Dachs: schlank (Standard), flach (erste Fassung) oder nein
-blender -b -P build_house.py -- --render --cams=Cam_West --erker=flach
+# Schleppgaube auf der Westseite des Dachs: schlank (Standard), flach (erste Fassung) oder nein
+blender -b -P build_house.py -- --render --cams=Cam_West --schleppgaube=flach
 ```
 
 Ein kompletter Cycles-Durchlauf aller acht Ansichten dauert auf einem Apple-Silicon-Mac gut zwei Minuten.
@@ -188,13 +188,13 @@ Genauigkeit und Umgang mit dem Plan:
 
 Für die Westseite lassen sich beide Varianten wählen: `--west=foto` (Standard) oder `--west=plan`.
 
-### Erker (Schleppgaube)
+### Schleppgaube
 
-Der Erker auf der westlichen Dachfläche ist weder im Plan noch auf den Fassadenfotos zu sehen. Lage
-und Form stammen aus dem Luftbild `renders/erker.png` (oben = Norden; Kontrolle über Schornstein und
+Die Schleppgaube auf der westlichen Dachfläche ist weder im Plan noch auf den Fassadenfotos zu sehen.
+Lage und Form stammen aus dem Luftbild `renders/schleppgaube.png` (oben = Norden; Kontrolle über Schornstein und
 Dachfenster auf der Ostseite):
 
-- Schleppgaube, mittig bei x ≈ 8,4, Front 0,9 m hinter der Westwand.
+- Mittig bei x ≈ 8,4, Front 0,9 m hinter der Westwand.
 - Das Gaubendach läuft kurz unter dem First (y = 6,60) in die Dachfläche. Die Nordwange erscheint im
   Luftbild als dunkler Keil.
 - Front und Wangen sind mit Schiefer bekleidet, Eckwinkel und Fensterbänke aus Zink.
@@ -203,16 +203,16 @@ Dachfenster auf der Ostseite):
 
 | Variante | Länge | Fenster (B × H) | Front hinter der Wand |
 |---|---|---|---|
-| `--erker=schlank` (Standard) | 6,0 m (x 5,40–11,40) | 0,90 × 0,90 m | 0,90 m |
-| `--erker=flach` (erste Fassung) | 7,0 m (x 4,90–11,90) | 1,10 × 0,90 m | 1,20 m |
-| `--erker=nein` | ohne Erker | | |
+| `--schleppgaube=schlank` (Standard) | 6,0 m (x 5,40–11,40) | 0,90 × 0,90 m | 0,90 m |
+| `--schleppgaube=flach` (erste Fassung) | 7,0 m (x 4,90–11,90) | 1,10 × 0,90 m | 1,20 m |
+| `--schleppgaube=nein` | ohne Schleppgaube | | |
 
-Die Parameter stehen in `build_house.py` als `EK_*` (Fensterhöhe `EK_WH`, Anzahl `EK_N`, Anschluss `EK_YT`).
+Die Parameter stehen in `build_house.py` als `SG_*` (Fensterhöhe `SG_WH`, Anzahl `SG_N`, Anschluss `SG_YT`).
 
 ### Materialien und Licht
 
 - Klinker mit dunkelgrauen Fugen (prozedurale Ziegeltextur), roter Dachziegel, weiße Kunststofffenster,
-  Putzband und -faschen am Nordgiebel, Schiefer am Erker
+  Putzband und -faschen am Nordgiebel, Schiefer an der Schleppgaube
 - Details am Hauseingang: Hausnummer 6 (weiß auf blauem Emailleschild, 10 × 10 cm) und eine schwarze Wandlaterne
 - Licht kommt aus der physikalischen Himmelstextur von Blender. Gerendert wird mit Cycles
   (384 Samples, OpenImageDenoise, AgX „Medium High Contrast").
