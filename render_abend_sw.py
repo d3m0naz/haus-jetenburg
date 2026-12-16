@@ -1,19 +1,19 @@
 """
-Schwen6 – fotorealistische Abendszene von Südwesten
+Haus Jetenburg – fotorealistische Abendszene von Südwesten
 
 Lädt das von build_house.py erzeugte Modell, richtet Abendlicht, Kamera und Umgebung ein,
-speichert die Szene als schwen6_abend_sw.blend und rendert optional nach renders/Abend_SW.png.
+speichert die Szene als jetenburg_abend_sw.blend und rendert optional nach renders/Abend_SW.png.
 
 Aufruf:
     blender -b -P build_house.py                                   # Modell aktualisieren (falls nötig)
-    blender -b schwen6.blend -P render_abend_sw.py                 # nur Szene speichern
-    blender -b schwen6.blend -P render_abend_sw.py -- --render     # zusätzlich rendern
-    blender -b schwen6.blend -P render_abend_sw.py -- --render --view=no   # von Nordost (Sommerabend, Sonne aus WNW)
+    blender -b jetenburg.blend -P render_abend_sw.py                 # nur Szene speichern
+    blender -b jetenburg.blend -P render_abend_sw.py -- --render     # zusätzlich rendern
+    blender -b jetenburg.blend -P render_abend_sw.py -- --render --view=no   # von Nordost (Sommerabend, Sonne aus WNW)
     Optionen: --preview (wenige Samples, halbe Auflösung)
               --zeit=abend|daemmerung (Standard abend; daemmerung: Sonne 5° unter dem Horizont,
               Wandlaterne an, Licht von entfernten Leuchten außerhalb des Bildes)
-    Ausgabe je Blick: schwen6_abend_<sw|no>.blend, renders/Abend_<SW|NO>.png
-              bei --zeit=daemmerung: schwen6_daemmerung_<sw|no>.blend, renders/Daemmerung_<SW|NO>.png
+    Ausgabe je Blick: jetenburg_abend_<sw|no>.blend, renders/Abend_<SW|NO>.png
+              bei --zeit=daemmerung: jetenburg_daemmerung_<sw|no>.blend, renders/Daemmerung_<SW|NO>.png
 """
 import bpy
 import bmesh
@@ -503,7 +503,7 @@ if "--preview" in argv:
     scene.cycles.samples = 64
     scene.render.resolution_percentage = 50
 
-out_blend = os.path.join(ROOT, f"schwen6_{ZEIT}_{VIEW}.blend")
+out_blend = os.path.join(ROOT, f"jetenburg_{ZEIT}_{VIEW}.blend")
 bpy.ops.wm.save_as_mainfile(filepath=out_blend)
 print("Gespeichert:", out_blend)
 

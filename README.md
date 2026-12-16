@@ -1,4 +1,4 @@
-# Schwen6 – 3D-Modell des Wohnhauses
+# Haus Jetenburg – 3D-Modell des Wohnhauses
 
 Prozedural erzeugtes Blender-Modell eines Klinker-Wohnhauses mit Satteldach. Modelliert ist nur die
 Außenhülle, ohne Innenwände. Die Geometrie entsteht vollständig im Skript `build_house.py`. Grundlage
@@ -12,10 +12,10 @@ sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind
 | Pfad | Beschreibung |
 |---|---|
 | `build_house.py` | Baut das Modell (bmesh, Boolesche Öffnungen), setzt Licht/Kameras und rendert auf Wunsch |
-| `schwen6.blend` | Vom Skript erzeugte Blender-Datei |
-| `render_abend_sw.py` | Fotorealistische Abendszene auf Basis von `schwen6.blend` (Blick von SW oder NO) |
-| `schwen6_abend_sw.blend`, `schwen6_abend_no.blend` | Von `render_abend_sw.py` gespeicherte Abendszenen |
-| `schwen6_daemmerung_no.blend` | Dämmerungsszene von Nordosten (`--zeit=daemmerung`) |
+| `jetenburg.blend` | Vom Skript erzeugte Blender-Datei |
+| `render_abend_sw.py` | Fotorealistische Abendszene auf Basis von `jetenburg.blend` (Blick von SW oder NO) |
+| `jetenburg_abend_sw.blend`, `jetenburg_abend_no.blend` | Von `render_abend_sw.py` gespeicherte Abendszenen |
+| `jetenburg_daemmerung_no.blend` | Dämmerungsszene von Nordosten (`--zeit=daemmerung`) |
 | `contrib/` | Grundlagen: Hausplan (PDF) und Fotos der vier Fassaden – nur lokal, per `.gitignore` ausgeschlossen |
 | `renders/` | Cycles-Renderings aller Kameraansichten |
 | `CHANGELOG.md` | Änderungen je Version |
@@ -31,7 +31,7 @@ sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind
 ## Aufruf
 
 ```sh
-# Modell bauen und schwen6.blend speichern
+# Modell bauen und jetenburg.blend speichern
 blender -b -P build_house.py
 
 # zusätzlich alle Ansichten mit Cycles nach renders/ rendern
@@ -72,7 +72,7 @@ Jede Kamera bekommt einen eigenen Sonnenstand, damit die gezeigte Fassade im Lic
 
 ### Abendszenen
 
-`render_abend_sw.py` lädt `schwen6.blend` und richtet eine Abendszene ein. Die Kamera steht in
+`render_abend_sw.py` lädt `jetenburg.blend` und richtet eine Abendszene ein. Die Kamera steht in
 Augenhöhe, die Sonne knapp über dem Horizont in einem dunstigen Himmel. Dazu kommen Rasen mit
 Struktur, Grashalme als Hair-Partikel im Vordergrund, eine Baumkulisse und warmes Licht hinter
 einigen Fenstern. Die Laubbäume entstehen aus fünf verzweigten Prototypen (Äste als Kurven,
@@ -80,9 +80,9 @@ Blattbüschel an den Zweigenden), die gedreht und skaliert als Instanzen verteil
 als eigene `.blend`-Datei.
 
 ```sh
-blender -b schwen6.blend -P render_abend_sw.py -- --render             # von Südwesten
-blender -b schwen6.blend -P render_abend_sw.py -- --render --view=no   # von Nordosten
-blender -b schwen6.blend -P render_abend_sw.py -- --render --view=no --zeit=daemmerung   # späte Dämmerung
+blender -b jetenburg.blend -P render_abend_sw.py -- --render             # von Südwesten
+blender -b jetenburg.blend -P render_abend_sw.py -- --render --view=no   # von Nordosten
+blender -b jetenburg.blend -P render_abend_sw.py -- --render --view=no --zeit=daemmerung   # späte Dämmerung
 ```
 
 Mit `--preview` wird mit wenigen Samples und halber Auflösung gerendert. Ein Bild in voller Qualität
@@ -91,7 +91,7 @@ braucht etwa 13 Minuten.
 Mit `--zeit=daemmerung` steht die Sonne 5° unter dem Horizont (blaue Stunde). Licht spenden dann die
 Wandlaterne an der Haustür und drei entfernte Leuchten außerhalb des Bildes. Hinter etwa jedem zweiten
 Fenster leuchtet ein erleuchteter Raum; weil das Fensterglas im Modell undurchsichtig ist, ist das als
-warme Emission im Glas umgesetzt. Ausgabe: `renders/Daemmerung_NO.png` und `schwen6_daemmerung_no.blend`.
+warme Emission im Glas umgesetzt. Ausgabe: `renders/Daemmerung_NO.png` und `jetenburg_daemmerung_no.blend`.
 
 Die Ansicht von Nordosten steht oben am Anfang dieses README.
 
@@ -219,7 +219,7 @@ Die Parameter stehen in `build_house.py` als `SG_*` (Fensterhöhe `SG_WH`, Anzah
 
 ## Hinweise
 
-- `schwen6.blend` und die Bilder in `renders/` werden bei jedem Lauf überschrieben. Änderungen gehören
+- `jetenburg.blend` und die Bilder in `renders/` werden bei jedem Lauf überschrieben. Änderungen gehören
   ins Skript, nicht in die `.blend`-Datei.
 - Maße, die weder im Plan noch auf den Fotos eindeutig sind (z. B. Brüstungshöhen), sind geschätzt
   und im Skript kommentiert.

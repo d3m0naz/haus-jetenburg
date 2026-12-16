@@ -1,6 +1,6 @@
 # HANDOVER – Übergabe an andere LLMs / Assistenten
 
-Diese Datei ist der Einstieg für ein Sprachmodell, das an Schwen6 weiterarbeitet. Sie fasst Projekt,
+Diese Datei ist der Einstieg für ein Sprachmodell, das an Haus Jetenburg weiterarbeitet. Sie fasst Projekt,
 Arbeitsweise, Befehle, Konventionen und offene Punkte zusammen. Details zur Methode stehen im
 [`README.md`](README.md), die Versionsgeschichte im [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -9,9 +9,9 @@ Arbeitsweise, Befehle, Konventionen und offene Punkte zusammen. Details zur Meth
 - Prozedurales Blender-Modell eines Klinker-Wohnhauses mit Satteldach (nur Außenhülle, keine
   Innenwände).
 - Das **gesamte Modell** entsteht aus `build_house.py` (bmesh-Geometrie, Boolesche Schnitte für die
-  Öffnungen, Materialien, Licht, Kameras). `schwen6.blend` ist ein Erzeugnis dieses Skripts und wird
+  Öffnungen, Materialien, Licht, Kameras). `jetenburg.blend` ist ein Erzeugnis dieses Skripts und wird
   nie von Hand bearbeitet.
-- `render_abend_sw.py` lädt `schwen6.blend` und baut darauf fotorealistische Abend- und
+- `render_abend_sw.py` lädt `jetenburg.blend` und baut darauf fotorealistische Abend- und
   Dämmerungsszenen auf (Himmel, Bäume, Gras, Lichter, Kamera).
 - Grundlagen sind ein Hausplan (PDF) und Fassadenfotos in `contrib/`. Dieses Verzeichnis ist **nur
   lokal** vorhanden und per `.gitignore` ausgeschlossen. Ebenso lokal: `docs/fotovermessung.md`
@@ -40,7 +40,7 @@ Arbeitsweise, Befehle, Konventionen und offene Punkte zusammen. Details zur Meth
   `blender -b -P skript.py -- args`.
 
 ```sh
-# Modell bauen, schwen6.blend speichern
+# Modell bauen, jetenburg.blend speichern
 blender -b -P build_house.py
 # zusätzlich rendern (alle Kameras bzw. Auswahl), eine Ansicht ca. 15 s
 blender -b -P build_house.py -- --render
@@ -52,30 +52,30 @@ blender -b -P build_house.py -- --render --preview   # wenige Samples, halbe Auf
 blender -b -P build_house.py -- --render --eevee     # EEVEE, Dateien mit Zusatz _eevee
 
 # Abend- und Dämmerungsszenen (je ca. 13 min, mit --preview ca. 30 s)
-blender -b schwen6.blend -P render_abend_sw.py -- --render                 # Abend von Südwesten
-blender -b schwen6.blend -P render_abend_sw.py -- --render --view=no       # Abend von Nordosten
-blender -b schwen6.blend -P render_abend_sw.py -- --render --view=no --zeit=daemmerung
+blender -b jetenburg.blend -P render_abend_sw.py -- --render                 # Abend von Südwesten
+blender -b jetenburg.blend -P render_abend_sw.py -- --render --view=no       # Abend von Nordosten
+blender -b jetenburg.blend -P render_abend_sw.py -- --render --view=no --zeit=daemmerung
 ```
 
-- Kameras in `schwen6.blend`: `Cam_Nord`, `Cam_Sued`, `Cam_Ost`, `Cam_West`, `Cam_Perspektive_NO`,
+- Kameras in `jetenburg.blend`: `Cam_Nord`, `Cam_Sued`, `Cam_Ost`, `Cam_West`, `Cam_Perspektive_NO`,
   `Cam_Perspektive_SW`, `Cam_Totale_Nord`, `Cam_Totale_Sued`. Jede Kamera hat einen eigenen Sonnenstand.
 - Ausgaben:
-  - `build_house.py` → `schwen6.blend`, `renders/Cam_*.png`
-  - `render_abend_sw.py` → `schwen6_<zeit>_<sw|no>.blend`, `renders/<Zeit>_<SW|NO>.png`
-    (z. B. `schwen6_abend_no.blend`, `renders/Daemmerung_NO.png`)
+  - `build_house.py` → `jetenburg.blend`, `renders/Cam_*.png`
+  - `render_abend_sw.py` → `jetenburg_<zeit>_<sw|no>.blend`, `renders/<Zeit>_<SW|NO>.png`
+    (z. B. `jetenburg_abend_no.blend`, `renders/Daemmerung_NO.png`)
 - **Reihenfolge nach Modelländerungen:** erst `build_house.py`, dann die Abend-/Dämmerungsszenen neu
-  rendern, da sie auf `schwen6.blend` aufbauen.
+  rendern, da sie auf `jetenburg.blend` aufbauen.
 
 ## Git
 
-- Repo `d3m0naz/schwen6` (privat), Branch `main`, Tags `v0.1`, `v0.2` mit GitHub-Releases.
+- Repo `d3m0naz/haus-jetenburg` (privat), Branch `main`, Tags `v0.1`, `v0.2` mit GitHub-Releases.
 - Commit-Identität pro Befehl setzen, **niemals eine private E-Mail-Adresse** verwenden:
   `git -c user.name=d3m0naz -c user.email=11614755+d3m0naz@users.noreply.github.com commit ...`
 - Push über die GitHub-CLI als Credential-Helper:
   `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push`
 - Commit-Messages auf Deutsch, am Ende eine `Co-Authored-By:`-Zeile des jeweiligen Assistenten.
-- Committet werden `renders/*.png` und alle erzeugten `.blend`-Dateien (`schwen6.blend`,
-  `schwen6_abend_*.blend`, `schwen6_daemmerung_*.blend`, je bis ca. 28 MB), nicht aber `*.blend1`.
+- Committet werden `renders/*.png` und alle erzeugten `.blend`-Dateien (`jetenburg.blend`,
+  `jetenburg_abend_*.blend`, `jetenburg_daemmerung_*.blend`, je bis ca. 28 MB), nicht aber `*.blend1`.
 - **Release:** Neue Änderungen im CHANGELOG unter „Unveröffentlicht“ sammeln. Für eine neue Version den
   Abschnitt umbenennen (`## 0.3 – JJJJ-MM-TT`), annotierten Tag setzen und pushen, dann
   `gh release create v0.3 --title "0.3" --notes-file <Abschnitt>`.

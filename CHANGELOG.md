@@ -2,12 +2,20 @@
 
 ## Unveröffentlicht
 
+### Umbenennung
+
+- Projekt heißt jetzt **Haus Jetenburg**, Repo `d3m0naz/haus-jetenburg` (vorher `schwen6`).
+- Blender-Dateien: `jetenburg.blend`, `jetenburg_abend_sw.blend`, `jetenburg_abend_no.blend`,
+  `jetenburg_daemmerung_no.blend`.
+- Die Bezeichnung „Erker“ ist durch „Schleppgaube“ ersetzt; der Schalter heißt
+  `--schleppgaube=schlank|flach|nein`, das Luftbild `renders/schleppgaube.png`.
+
 ### Dämmerungsszene
 
 - `render_abend_sw.py --zeit=daemmerung`: späte Dämmerung mit der Sonne 5° unter dem Horizont.
 - Licht von der Wandlaterne an der Haustür und von drei entfernten, nicht sichtbaren Leuchten.
 - Etwa jedes zweite Fenster leuchtet warm (Emission im Glas, Helligkeit je Fenster verschieden).
-- Neues Bild `renders/Daemmerung_NO.png` im README, Szene `schwen6_daemmerung_no.blend`.
+- Neues Bild `renders/Daemmerung_NO.png` im README, Szene `jetenburg_daemmerung_no.blend`.
 
 ## 0.2 – 2026-12-16
 
@@ -48,12 +56,12 @@ Lage und Form stammen aus dem Luftbild `renders/schleppgaube.png`. Umschalten mi
 
 ### Abendszenen
 
-- `render_abend_sw.py` baut auf `schwen6.blend` eine fotorealistische Abendszene auf: Kamera in
+- `render_abend_sw.py` baut auf `jetenburg.blend` eine fotorealistische Abendszene auf: Kamera in
   Augenhöhe, tiefe Sonne im dunstigen Himmel, Baumkulisse, Rasen mit Struktur, warmes Licht in
   einigen Fenstern.
 - Zwei Ansichten: von Südwesten (`renders/Abend_SW.png`, Sonne 258° / 3,5°) und mit `--view=no` von
   Nordosten (`renders/Abend_NO.png`, Sonne 302° / 4°). Die Szenen werden als
-  `schwen6_abend_sw.blend` bzw. `schwen6_abend_no.blend` gespeichert.
+  `jetenburg_abend_sw.blend` bzw. `jetenburg_abend_no.blend` gespeichert.
 - Die Abendszene von Nordosten ist das Titelbild im README.
 - Bäume und Gras realistischer: Laubbäume als verzweigte Äste (Kurven) mit Blattbüscheln an den
   Zweigenden, fünf Prototypen als gedrehte und skalierte Instanzen, dazu Baumreihen am Horizont.

@@ -1,11 +1,11 @@
 """
-Schwen6 – 3D-Modell des Wohnhauses (Außenhülle, ohne Innenwände)
+Haus Jetenburg – 3D-Modell des Wohnhauses (Außenhülle, ohne Innenwände)
 
 Grundlage: contrib/Hausplan_Fehlrekonstruktion_A3.pdf (EG, DG, Schnitt A-B, M 1:125)
            + Fotos contrib/*.jpeg (Fassadendetails, Giebelfenster, Spitzboden)
 
 Aufruf:
-    blender -b -P build_house.py                 # baut Modell, speichert schwen6.blend
+    blender -b -P build_house.py                 # baut Modell, speichert jetenburg.blend
     blender -b -P build_house.py -- --render     # zusätzlich Vorschau-Renderings in renders/
     blender -b -P build_house.py -- --render --cams=Cam_Totale_Nord,Cam_Totale_Sued   # nur ausgewählte Kameras
     --west=plan stellt die Westseite auf die Grundriss-Werte zurück (Standard --west=foto, aus westseite.jpeg)
@@ -1023,7 +1023,7 @@ for look in ('AgX - Medium High Contrast', 'Medium High Contrast'):
     except TypeError:
         continue
 
-out_blend = os.path.join(ROOT, "schwen6.blend")
+out_blend = os.path.join(ROOT, "jetenburg.blend")
 bpy.ops.wm.save_as_mainfile(filepath=out_blend)
 print("Gespeichert:", out_blend)
 
