@@ -1,0 +1,110 @@
+# Schwen6 – 3D-Modell des Wohnhauses
+
+Prozedural erzeugtes Blender-Modell eines Klinker-Wohnhauses mit Satteldach. Modelliert ist nur die
+Außenhülle, ohne Innenwände. Die Geometrie entsteht vollständig im Skript `build_house.py`. Grundlage
+sind der Hausplan und die Fassadenfotos in `contrib/`.
+
+![Nordseite](renders/Cam_Totale_Nord.png)
+
+## Inhalt
+
+| Pfad | Beschreibung |
+|---|---|
+| `build_house.py` | Baut das Modell (bmesh, Boolesche Öffnungen), setzt Licht/Kameras und rendert auf Wunsch |
+| `schwen6.blend` | Vom Skript erzeugte Blender-Datei |
+| `contrib/` | Grundlagen: Hausplan (PDF) und Fotos der vier Fassaden |
+| `renders/` | Cycles-Renderings aller Kameraansichten |
+| `prompt.txt` | Gesammelte Änderungswünsche an den Fassaden |
+
+## Voraussetzungen
+
+- Blender 5.x (getestet mit 5.3.1), `blender` im `PATH`
+- Für Cycles auf dem Mac: GPU über Metal (wird automatisch genutzt)
+
+## Aufruf
+
+```sh
+# Modell bauen und schwen6.blend speichern
+blender -b -P build_house.py
+
+# zusätzlich alle Ansichten mit Cycles nach renders/ rendern
+blender -b -P build_house.py -- --render
+
+# nur ausgewählte Kameras
+blender -b -P build_house.py -- --render --cams=Cam_Nord,Cam_Totale_Nord
+
+# schnelle Vorschau: Cycles mit wenigen Samples und halber Auflösung
+blender -b -P build_house.py -- --render --preview
+
+# EEVEE statt Cycles (Dateien erhalten den Zusatz _eevee)
+blender -b -P build_house.py -- --render --eevee
+```
+
+Ein kompletter Cycles-Durchlauf aller acht Ansichten dauert auf einem Apple-Silicon-Mac gut zwei Minuten.
+
+## Ansichten
+
+| Kamera | Ansicht | Sonnenstand (Azimut / Höhe) |
+|---|---|---|
+| `Cam_Totale_Nord` | Totale Nordgiebel (Hauseingang), schräg | 65° / 14° |
+| `Cam_Nord` | Nordgiebel frontal | 60° / 16° |
+| `Cam_Perspektive_NO` | Perspektive von Nordost | 50° / 22° |
+| `Cam_Ost` | Traufseite Ost frontal | 105° / 28° |
+| `Cam_Totale_Sued` | Totale Südgiebel, schräg | 230° / 32° |
+| `Cam_Sued` | Südgiebel frontal | 200° / 40° |
+| `Cam_Perspektive_SW` | Perspektive von Südwest | 230° / 32° |
+| `Cam_West` | Traufseite West frontal | 255° / 26° |
+
+Jede Kamera bekommt einen eigenen Sonnenstand, damit die gezeigte Fassade im Licht liegt.
+
+## Modell
+
+### Koordinaten (Meter)
+
+- **x**: Hauslänge 0 … 18,10. x = 0 ist der Südgiebel, x = 18,10 der Nordgiebel.
+- **y**: Haustiefe 0 … 11,91. y = 0 ist die Traufseite Ost, y = 11,91 die Traufseite West.
+- **z**: Höhe, ±0,00 = Oberkante Fertigfußboden EG. Das Gelände liegt bei −0,12, der First bei 10,78.
+
+Der Plan hat keinen Nordpfeil. Die Himmelsrichtungen sind aus dem Vergleich mit den Fotos abgeleitet.
+
+### Öffnungen
+
+Alle Fenster und Türen stehen in der Liste `OPENINGS` in `build_house.py`, je Eintrag:
+
+```python
+(Fassade, u0, u1, z0, z1, Art, Optionen)
+```
+
+- **Fassade**: `'N'`, `'S'` (Giebel), `'A'` (West) oder `'B'` (Ost)
+- **u0, u1**: Lage entlang der Fassade, von außen gesehen von links nach rechts
+- **z0, z1**: Brüstung bzw. Unterkante und Sturz bzw. Kämpfer
+- **Art**: `win` (Fenster), `door` (Haustür), `patio` (zweiflügelige Terrassentür), `vent` (Ochsenauge)
+- **Optionen** (Auswahl):
+
+  | Option | Wirkung |
+  |---|---|
+  | `arch` | Klinker-Stichbogen (Rollschicht) über der Öffnung |
+  | `rund` | Segmentbogen als oberer Abschluss der Öffnung |
+  | `surround` | Putzfasche um die Öffnung (Nordgiebel ab OG) |
+  | `mull` | senkrechter Mittelpfosten |
+  | `trans` | Kämpfer mit Oberlicht |
+  | `grid=(Spalten, Zeilen)` | Sprossen im unteren Glasfeld |
+  | `tgrid=n` | n Felder im Oberlicht |
+  | `vbars=n` | durchgehende senkrechte Sprossen, n Felder |
+
+Die Mauerwerksöffnungen werden mit exakten Booleschen Schnitten aus den Wänden geschnitten.
+
+### Materialien und Licht
+
+- Klinker mit dunkelgrauen Fugen (prozedurale Ziegeltextur), roter Dachziegel, weiße Kunststofffenster,
+  Putzband und -faschen am Nordgiebel
+- Details am Hauseingang: Hausnummer 6 (weiß auf blauem Emailleschild, 10 × 10 cm) und eine schwarze Wandlaterne
+- Licht kommt aus der physikalischen Himmelstextur von Blender. Gerendert wird mit Cycles
+  (384 Samples, OpenImageDenoise, AgX „Medium High Contrast").
+
+## Hinweise
+
+- `schwen6.blend` und die Bilder in `renders/` werden bei jedem Lauf überschrieben. Änderungen gehören
+  ins Skript, nicht in die `.blend`-Datei.
+- Maße, die weder im Plan noch auf den Fotos eindeutig sind (z. B. Brüstungshöhen), sind geschätzt
+  und im Skript kommentiert.
