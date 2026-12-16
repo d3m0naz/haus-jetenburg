@@ -4,7 +4,8 @@ Prozedural erzeugtes Blender-Modell eines Klinker-Wohnhauses mit Satteldach. Mod
 Außenhülle, ohne Innenwände. Die Geometrie entsteht vollständig im Skript `build_house.py`. Grundlage
 sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind nicht Teil des Repos.
 
-![Nordseite](renders/Cam_Totale_Nord.png)
+![Abend von Nordosten](renders/Abend_NO.png)
+*Abendszene von Nordosten: Sommerabend, Sonne aus WNW auf dem Nordgiebel (siehe [Abendszenen](#abendszenen))*
 
 ## Inhalt
 
@@ -77,11 +78,10 @@ blender -b schwen6.blend -P render_abend_sw.py -- --render --view=no   # von Nor
 
 Mit `--preview` wird mit wenigen Samples und halber Auflösung gerendert.
 
+Die Ansicht von Nordosten steht oben am Anfang dieses README.
+
 ![Abend von Südwesten](renders/Abend_SW.png)
 *Von Südwesten: Sonne aus WSW (258° / 3,5°), Streiflicht auf West- und Südseite, lange Baumschatten*
-
-![Abend von Nordosten](renders/Abend_NO.png)
-*Von Nordosten: Sommerabend, Sonne aus WNW (302° / 4°) auf dem Nordgiebel, Innenlicht in den Fenstern*
 
 ## Modell
 
