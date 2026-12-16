@@ -68,7 +68,9 @@ blender -b jetenburg.blend -P render_abend_sw.py -- --render --view=no --zeit=da
 
 ## Git
 
-- Repo `d3m0naz/haus-jetenburg` (privat), Branch `main`, Tags `v0.1`, `v0.2`, `v0.3` mit GitHub-Releases.
+- Repo `d3m0naz/haus-jetenburg` (öffentlich, Lizenz CC BY 4.0), Branch `main`, Tags `v0.1`, `v0.2`, `v0.3` mit GitHub-Releases.
+- Das Repo ist **öffentlich**. Nichts committen, was Rechte Dritter berührt (Luftbilder, Fotos, Plan)
+  oder persönliche Daten enthält; solche Grundlagen gehören nach `contrib/`.
 - Commit-Identität pro Befehl setzen, **niemals eine private E-Mail-Adresse** verwenden:
   `git -c user.name=d3m0naz -c user.email=11614755+d3m0naz@users.noreply.github.com commit ...`
 - Push über die GitHub-CLI als Credential-Helper:
@@ -113,7 +115,7 @@ Das Verfahren (Pixelraster) ist im README unter „Fotovermessung“ beschrieben
 
 ### Schleppgaube (Westseite)
 
-- Nach dem Luftbild `renders/schleppgaube.png` (oben = Norden). Parameter `SG_*` in `build_house.py` direkt
+- Nach einem Luftbildausschnitt (oben = Norden), lokal in `contrib/schleppgaube.png`. Parameter `SG_*` in `build_house.py` direkt
   nach den Dachfenstern.
 - Standard `schlank`: x 5,40–11,40, Front 0,90 m hinter der Wand, Gaubendach schließt bei y = 6,60 an,
   Bekleidung Schiefer (`M_SLATE`), drei gleiche Fenster 0,90 × 0,90 m ohne Sprossen, Zinkbleche.

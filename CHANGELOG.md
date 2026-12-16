@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Lizenz: Creative Commons Namensnennung 4.0 International (CC BY 4.0), Datei `LICENSE`.
+- Repo ist öffentlich.
+- Das Luftbild (Rechte beim Kartenanbieter) liegt nur noch lokal in `contrib/schleppgaube.png`;
+  es ist zusammen mit `prompt.txt` auch aus der Git-Historie entfernt.
+
 ## 0.3 – 2026-12-16
 
 Das Projekt heißt jetzt Haus Jetenburg. Neu sind eine Dämmerungsszene von Nordosten und eine
@@ -11,7 +18,7 @@ Das Projekt heißt jetzt Haus Jetenburg. Neu sind eine Dämmerungsszene von Nord
 - Blender-Dateien: `jetenburg.blend`, `jetenburg_abend_sw.blend`, `jetenburg_abend_no.blend`,
   `jetenburg_daemmerung_no.blend`.
 - Die Bezeichnung „Erker“ ist durch „Schleppgaube“ ersetzt; der Schalter heißt
-  `--schleppgaube=schlank|flach|nein`, das Luftbild `renders/schleppgaube.png`.
+  `--schleppgaube=schlank|flach|nein`.
 
 ### Dämmerungsszene
 
@@ -56,7 +63,7 @@ Die Werte stammen aus `westseite.jpeg`. Mit `--west=plan` gelten wieder die Grun
 
 ### Schleppgaube (Westseite Dach)
 
-Lage und Form stammen aus dem Luftbild `renders/schleppgaube.png`. Umschalten mit
+Lage und Form stammen aus einem Luftbildausschnitt (lokal in `contrib/`). Umschalten mit
 `--schleppgaube=schlank|flach|nein`.
 
 - 6,0 m lang, Front 0,9 m hinter der Westwand, Gaubendach mit Anschluss kurz unter dem First.

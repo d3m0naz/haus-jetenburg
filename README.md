@@ -16,12 +16,12 @@ sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind
 | `render_abend_sw.py` | Fotorealistische Abendszene auf Basis von `jetenburg.blend` (Blick von SW oder NO) |
 | `jetenburg_abend_sw.blend`, `jetenburg_abend_no.blend` | Von `render_abend_sw.py` gespeicherte Abendszenen |
 | `jetenburg_daemmerung_no.blend` | Dämmerungsszene von Nordosten (`--zeit=daemmerung`) |
-| `contrib/` | Grundlagen: Hausplan (PDF) und Fotos der vier Fassaden – nur lokal, per `.gitignore` ausgeschlossen |
+| `contrib/` | Grundlagen: Hausplan (PDF), Fotos der vier Fassaden und Luftbildausschnitt – nur lokal, per `.gitignore` ausgeschlossen |
 | `renders/` | Cycles-Renderings aller Kameraansichten |
 | `CHANGELOG.md` | Änderungen je Version |
 | `HANDOVER.md` | Übergabe an andere LLMs: Arbeitsweise, Befehle, Konventionen, offene Punkte |
+| `LICENSE` | Lizenz: Creative Commons Namensnennung 4.0 International (CC BY 4.0) |
 | `prompt.txt` | Gesammelte Änderungswünsche an den Fassaden |
-| `renders/schleppgaube.png` | Luftbildausschnitt, Grundlage für die Schleppgaube |
 
 ## Voraussetzungen
 
@@ -191,8 +191,9 @@ Für die Westseite lassen sich beide Varianten wählen: `--west=foto` (Standard)
 ### Schleppgaube
 
 Die Schleppgaube auf der westlichen Dachfläche ist weder im Plan noch auf den Fassadenfotos zu sehen.
-Lage und Form stammen aus dem Luftbild `renders/schleppgaube.png` (oben = Norden; Kontrolle über Schornstein und
-Dachfenster auf der Ostseite):
+Lage und Form stammen aus einem Luftbildausschnitt (oben = Norden; Kontrolle über Schornstein und
+Dachfenster auf der Ostseite). Das Luftbild unterliegt den Rechten des Kartenanbieters und liegt deshalb
+nur lokal in `contrib/schleppgaube.png`.
 
 - Mittig bei x ≈ 8,4, Front 0,9 m hinter der Westwand.
 - Das Gaubendach läuft kurz unter dem First (y = 6,60) in die Dachfläche. Die Nordwange erscheint im
@@ -223,3 +224,12 @@ Die Parameter stehen in `build_house.py` als `SG_*` (Fensterhöhe `SG_WH`, Anzah
   ins Skript, nicht in die `.blend`-Datei.
 - Maße, die weder im Plan noch auf den Fotos eindeutig sind (z. B. Brüstungshöhen), sind geschätzt
   und im Skript kommentiert.
+
+## Lizenz
+
+Dieses Werk (Skripte, Blender-Dateien, Renderings und Dokumentation) steht unter der
+[Creative Commons Namensnennung 4.0 International](https://creativecommons.org/licenses/by/4.0/deed.de)
+(CC BY 4.0), siehe [`LICENSE`](LICENSE). Namensnennung: „Haus Jetenburg“ von d3m0naz,
+https://github.com/d3m0naz/haus-jetenburg.
+
+Nicht enthalten und nicht lizenziert sind die Grundlagen in `contrib/` (Hausplan, Fotos, Luftbild).

@@ -788,7 +788,7 @@ for i, (x0, x1) in enumerate(((7.10, 7.89), (8.10, 8.89)), 1):
     mb.xprism([(v.y, v.z) for v in q], x0 + 0.06, x1 - 0.06, mi=1)
     mb.finish(C_ROOF)
 
-# Schleppgaube auf Dachseite A (West), nach dem Luftbild renders/schleppgaube.png:
+# Schleppgaube auf Dachseite A (West), nach dem Luftbild contrib/schleppgaube.png (nur lokal):
 #   Front ca. 1,2 m hinter der Wand, Länge x ≈ 4,9–11,9 (aus der Lage zum Schornstein und den Giebeln),
 #   flaches Gaubendach, das kurz unter dem First in die Dachfläche läuft (Nordwange als dunkler Keil).
 #   Front und Wangen mit Schiefer bekleidet, drei gleiche Fenster (0,90 m hoch, ohne Sprossen),
