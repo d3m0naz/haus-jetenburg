@@ -1,7 +1,7 @@
 """
 Schwen6 – 3D-Modell des Wohnhauses (Außenhülle, ohne Innenwände)
 
-Grundlage: contrib/Hausplan_Rekonstruktion_A3.pdf (EG, DG, Schnitt A-B, M 1:125)
+Grundlage: contrib/Hausplan_Fehlrekonstruktion_A3.pdf (EG, DG, Schnitt A-B, M 1:125)
            + Fotos contrib/*.jpeg (Fassadendetails, Giebelfenster, Spitzboden)
 
 Aufruf:
