@@ -1,8 +1,9 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.2 – 2026-12-16
 
-Süd-, Ost- und Westseite sind jetzt aus den Fotos vermessen (Pixelraster, siehe README).
+Süd-, Ost- und Westseite sind jetzt aus den Fotos vermessen (Pixelraster, siehe README). Neu sind der
+Erker auf der Westseite des Dachs und zwei fotorealistische Abendszenen.
 
 ### Südseite
 
@@ -25,6 +26,28 @@ Die Werte stammen aus `westseite.jpeg`. Mit `--west=plan` gelten wieder die Grun
   2,60 m, einen geraden Sturz aus einer Ziegelreihe und eine Fensterbank.
 - **Drempel:** drei hohe Nischen dicht unter der Traufe. Das DG-Fenster ist aus dem Plan übernommen.
 - **Fallrohr:** Das Fallrohr am Südende steht etwa 2,2 m vom Giebel entfernt.
+
+### Erker (Westseite Dach)
+
+Lage und Form stammen aus dem Luftbild `renders/erker.png`. Umschalten mit `--erker=schlank|flach|nein`.
+
+- Schleppgaube, 6,0 m lang, Front 0,9 m hinter der Westwand, Gaubendach mit Anschluss kurz unter dem First.
+- Front und Wangen mit Schiefer, Eckwinkel und Fensterbänke aus Zink, Rinne am Gaubendach.
+- Drei gleiche Fenster ohne Sprossen, 0,90 × 0,90 m, gleichmäßig verteilt.
+- `--erker=flach` ist die erste, längere und niedrigere Fassung (7,0 m, Fenster 1,10 m breit).
+
+### Abendszenen
+
+- `render_abend_sw.py` baut auf `schwen6.blend` eine fotorealistische Abendszene auf: Kamera in
+  Augenhöhe, tiefe Sonne im dunstigen Himmel, Baumkulisse, Rasen mit Struktur, warmes Licht in
+  einigen Fenstern.
+- Zwei Ansichten: von Südwesten (`renders/Abend_SW.png`, Sonne 258° / 3,5°) und mit `--view=no` von
+  Nordosten (`renders/Abend_NO.png`, Sonne 302° / 4°). Die Szenen werden als
+  `schwen6_abend_sw.blend` bzw. `schwen6_abend_no.blend` gespeichert.
+- Die Abendszene von Nordosten ist das Titelbild im README.
+- Bäume und Gras realistischer: Laubbäume als verzweigte Äste (Kurven) mit Blattbüscheln an den
+  Zweigenden, fünf Prototypen als gedrehte und skalierte Instanzen, dazu Baumreihen am Horizont.
+  Im Blickfeld vor der Kamera stehen Grashalme als Hair-Partikel mit Farbverlauf und Halmvariation.
 
 ### Sonstiges
 

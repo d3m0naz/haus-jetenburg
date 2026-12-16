@@ -13,11 +13,12 @@ Aufruf:
     Ausgabe je Blick: schwen6_abend_<sw|no>.blend, renders/Abend_<SW|NO>.png
 """
 import bpy
+import bmesh
 import math
 import os
 import random
 import sys
-from mathutils import Vector
+from mathutils import Euler, Matrix, Vector
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -96,7 +97,110 @@ if m:
 
 
 # ---------------------------------------------------------------------------
-# Baumkulisse (Laubbäume als unregelmäßige Kronen) und Hecke
+# Gras: Halme als Hair-Partikel im Blickfeld vor der Kamera (5–34 m), dahinter trägt die Rasentextur
+# ---------------------------------------------------------------------------
+def grass_material():
+    mm = bpy.data.materials.new("Gras_Halm")
+    mm.use_nodes = True
+    t = mm.node_tree
+    b = t.nodes["Principled BSDF"]
+    hi = t.nodes.new("ShaderNodeHairInfo")
+    ramp = t.nodes.new("ShaderNodeValToRGB")                 # Wurzel dunkel -> Spitze heller, gelblich
+    ramp.color_ramp.elements[0].color = (0.020, 0.040, 0.010, 1)
+    ramp.color_ramp.elements[1].color = (0.150, 0.180, 0.050, 1)
+    ramp.color_ramp.elements.new(0.55).color = (0.070, 0.120, 0.028, 1)
+    t.links.new(hi.outputs["Intercept"], ramp.inputs["Fac"])
+    var = t.nodes.new("ShaderNodeValToRGB")                  # Halm-zu-Halm-Variation
+    var.color_ramp.elements[0].color = (0.75, 0.80, 0.70, 1)
+    var.color_ramp.elements[1].color = (1.25, 1.15, 0.90, 1)
+    t.links.new(hi.outputs["Random"], var.inputs["Fac"])
+    mul = t.nodes.new("ShaderNodeMix"); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'
+    mul.inputs[0].default_value = 1.0
+    t.links.new(ramp.outputs["Color"], mul.inputs[6]); t.links.new(var.outputs["Color"], mul.inputs[7])
+    t.links.new(mul.outputs[2], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.6
+    tr = t.nodes.new("ShaderNodeBsdfTranslucent"); tr.inputs["Color"].default_value = (0.16, 0.24, 0.04, 1)
+    mx = t.nodes.new("ShaderNodeMixShader"); mx.inputs[0].default_value = 0.25
+    out = t.nodes["Material Output"]
+    t.links.new(b.outputs[0], mx.inputs[1]); t.links.new(tr.outputs[0], mx.inputs[2])
+    t.links.new(mx.outputs[0], out.inputs["Surface"])
+    return mm
+
+
+def grass_patch():
+    f = CAM_TGT - CAM_LOC
+    f = Vector((f.x, f.y)).normalized()
+    c = Vector((CAM_LOC.x, CAM_LOC.y))
+    R0, R1, HALF, step = 5.0, 34.0, math.radians(42), 0.5
+
+    def angle_dist(p):
+        v = p - c
+        return (v.angle(f) if v.length > 1e-6 else 0.0), v.length
+
+    def weight(p):
+        if -0.45 <= p.x <= L + 0.45 and -0.45 <= p.y <= W + 0.45:   # Haus und Traufstreifen
+            return 0.0
+        ang, d = angle_dist(p)
+        if d < R0 or ang > HALF + 0.08:
+            return 0.0
+        return 1.0 if d < 12 else max(0.0, 1.0 - 0.85 * (d - 12) / (R1 - 12))
+
+    bm = bmesh.new()
+    n = int(2 * R1 / step) + 1
+    grid = {}
+
+    def vert(i, j):
+        if (i, j) not in grid:
+            grid[i, j] = bm.verts.new((c.x - R1 + i * step, c.y - R1 + j * step, Z_GROUND + 0.002))
+        return grid[i, j]
+
+    for i in range(n - 1):
+        for j in range(n - 1):
+            pc = Vector((c.x - R1 + (i + 0.5) * step, c.y - R1 + (j + 0.5) * step))
+            ang, d = angle_dist(pc)
+            if R0 - 1 <= d <= R1 + 1 and ang <= HALF + 0.12:
+                bm.faces.new([vert(i, j), vert(i + 1, j), vert(i + 1, j + 1), vert(i, j + 1)])
+    me = bpy.data.meshes.new("Gras_Flaeche")
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new("Gras_Flaeche", me)
+    C_ENV.objects.link(ob)
+    vg = ob.vertex_groups.new(name="Dichte")
+    for v in me.vertices:
+        vg.add([v.index], weight(Vector((v.co.x, v.co.y))), 'REPLACE')
+    me.materials.append(grass_material())
+    ob.modifiers.new("Gras", 'PARTICLE_SYSTEM')
+    psys = ob.particle_systems[0]
+    psys.vertex_group_density = "Dichte"
+    psys.seed = 6
+    ps = psys.settings
+    ps.type = 'HAIR'
+    ps.count = 160000
+    ps.hair_length = 0.075
+    ps.emit_from = 'FACE'
+    ps.use_advanced_hair = True
+    ps.normal_factor = 0.08                    # bei advanced hair bestimmt die Geschwindigkeit die Halmlänge (m)
+    ps.factor_random = 0.035                   # Halme leicht schräg in alle Richtungen
+    ps.child_type = 'SIMPLE'
+    ps.rendered_child_count = 7
+    ps.child_percent = 1
+    ps.child_radius = 0.05
+    ps.child_length_threshold = 0.45           # ein Teil der Halme kürzer
+    ps.roughness_1 = 0.012; ps.roughness_1_size = 0.4
+    ps.roughness_endpoint = 0.02; ps.roughness_end_shape = 1.2
+    ps.render_step = 3; ps.display_step = 2
+    ps.radius_scale = 0.0013; ps.root_radius = 1.0; ps.tip_radius = 0.0
+    ps.material = 1
+    ob.show_instancer_for_render = False
+    ob.show_instancer_for_viewport = False
+
+
+grass_patch()
+scene.cycles_curves.shape = 'RIBBONS'
+
+
+# ---------------------------------------------------------------------------
+# Baumkulisse: verzweigte Laubbäume (Äste als Kurven, Blätter als Einzelflächen in Büscheln an den
+# Zweigenden). Fünf Prototypen werden als Collection-Instanzen gedreht und skaliert verteilt.
 # ---------------------------------------------------------------------------
 def mat(name, color, rough=0.9, noise=None):
     mm = bpy.data.materials.get(name) or bpy.data.materials.new(name)
@@ -110,52 +214,135 @@ def mat(name, color, rough=0.9, noise=None):
         nz = t.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = noise; nz.inputs["Detail"].default_value = 8
         t.links.new(tc.outputs["Object"], nz.inputs["Vector"])
         r = t.nodes.new("ShaderNodeValToRGB")
-        r.color_ramp.elements[0].color = (color[0] * 0.45, color[1] * 0.45, color[2] * 0.45, 1)
-        r.color_ramp.elements[1].color = (color[0] * 1.5, color[1] * 1.4, color[2] * 1.2, 1)
+        r.color_ramp.elements[0].color = (color[0] * 0.55, color[1] * 0.55, color[2] * 0.55, 1)
+        r.color_ramp.elements[1].color = (color[0] * 1.4, color[1] * 1.3, color[2] * 1.2, 1)
         t.links.new(nz.outputs["Fac"], r.inputs["Fac"])
         t.links.new(r.outputs["Color"], b.inputs["Base Color"])
-        bp = t.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.8
+        bp = t.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.6
         t.links.new(nz.outputs["Fac"], bp.inputs["Height"]); t.links.new(bp.outputs["Normal"], b.inputs["Normal"])
-        b.inputs["Subsurface Weight"].default_value = 0.15
     return mm
 
 
-M_LEAF = mat("Laub", (0.045, 0.085, 0.025), 0.8, noise=3.0)
-M_BARK = mat("Rinde", (0.07, 0.055, 0.04), 0.95)
+def leaf_material():
+    """Blatt: Farbe je Blatt (Random Per Island) und je Baum (Object Info), durchscheinend."""
+    mm = bpy.data.materials.new("Laub_Blatt")
+    mm.use_nodes = True
+    t = mm.node_tree
+    b = t.nodes["Principled BSDF"]
+    geo = t.nodes.new("ShaderNodeNewGeometry")
+    oi = t.nodes.new("ShaderNodeObjectInfo")
+    mixf = t.nodes.new("ShaderNodeMix"); mixf.data_type = 'FLOAT'; mixf.inputs[0].default_value = 0.35
+    t.links.new(geo.outputs["Random Per Island"], mixf.inputs[2]); t.links.new(oi.outputs["Random"], mixf.inputs[3])
+    ramp = t.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.022, 0.045, 0.012, 1)
+    ramp.color_ramp.elements[1].color = (0.115, 0.125, 0.030, 1)
+    ramp.color_ramp.elements.new(0.6).color = (0.055, 0.095, 0.022, 1)
+    t.links.new(mixf.outputs[0], ramp.inputs["Fac"])
+    t.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.5
+    tr = t.nodes.new("ShaderNodeBsdfTranslucent"); tr.inputs["Color"].default_value = (0.20, 0.28, 0.05, 1)
+    mx = t.nodes.new("ShaderNodeMixShader"); mx.inputs[0].default_value = 0.3
+    out = t.nodes["Material Output"]
+    t.links.new(b.outputs[0], mx.inputs[1]); t.links.new(tr.outputs[0], mx.inputs[2])
+    t.links.new(mx.outputs[0], out.inputs["Surface"])
+    return mm
 
-tex = bpy.data.textures.get("Kronen") or bpy.data.textures.new("Kronen", 'CLOUDS')
-tex.noise_scale = 0.28
-tex.noise_depth = 3
+
+M_BARK = mat("Rinde", (0.075, 0.062, 0.050), 0.95, noise=25.0)
+M_LEAF = leaf_material()
+LEAF = [(0.0, 0.0), (0.30, 0.30), (0.24, 0.72), (0.0, 1.0), (-0.24, 0.72), (-0.30, 0.30)]   # Blattumriss
+
+
+def rot_dir(d, angle, rnd):
+    """d um angle neigen, Richtung der Neigung zufällig."""
+    ax = d.orthogonal().normalized()
+    ax.rotate(Matrix.Rotation(rnd.uniform(0, 2 * math.pi), 3, d))
+    return (Matrix.Rotation(angle, 3, ax) @ d).normalized()
+
+
+def tree_proto(idx, seed, h=12.0, spread=1.0, n_leaves=50000):
+    """Baum-Prototyp der Höhe ≈ h mit Fuß im Ursprung: Collection mit Ästen (Kurve) und Laub (Mesh)."""
+    rnd = random.Random(seed)
+    cu = bpy.data.curves.new(f"Aeste_{idx}", 'CURVE')
+    cu.dimensions = '3D'; cu.bevel_depth = 1.0; cu.bevel_resolution = 1; cu.resolution_u = 2
+    cu.use_fill_caps = True
+    cu.materials.append(M_BARK)
+    tips = []
+    LEN = {3: 0.50 * h, 2: 0.30 * h * spread, 1: 0.17 * h * spread, 0: 0.09 * h}
+    NCH = {3: (5, 7), 2: (3, 5), 1: (3, 4)}
+    ANG = {3: (35, 65), 2: (25, 50), 1: (25, 50)}
+
+    def branch(p, d, length, r0, depth):
+        n = 5
+        pts, cur, dd = [p.copy()], p.copy(), d.copy()
+        up = 0.10 if depth >= 2 else -0.02
+        for _ in range(n):
+            dd = (dd + Vector((rnd.uniform(-0.18, 0.18), rnd.uniform(-0.18, 0.18), rnd.uniform(-0.18, 0.18) + up))).normalized()
+            cur = cur + dd * (length / n)
+            pts.append(cur.copy())
+        sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+        for i, q in enumerate(pts):
+            sp.points[i].co = (q.x, q.y, q.z, 1.0)
+            sp.points[i].radius = r0 * (1.0 - 0.6 * i / n)
+        if depth == 0:
+            tips.extend(pts[2:])
+            return
+        lo, hi = NCH[depth]
+        kids = rnd.randint(lo, hi)
+        for k in range(kids):
+            t = rnd.uniform(0.45 if depth == 3 else 0.3, 1.0)
+            i = min(int(t * n), n - 1)
+            base = pts[i].lerp(pts[i + 1], t * n - i)
+            nd = rot_dir(dd if i == n - 1 else (pts[i + 1] - pts[i]).normalized(),
+                         math.radians(rnd.uniform(*ANG[depth])), rnd)
+            branch(base, nd, LEN[depth - 1] * rnd.uniform(0.75, 1.15), r0 * (1.0 - 0.6 * t) * 0.62, depth - 1)
+        if depth == 3:                                            # Leittrieb
+            branch(pts[-1], rot_dir(dd, math.radians(rnd.uniform(3, 12)), rnd), LEN[2] * 1.1, r0 * 0.4 * 0.8, 2)
+
+    branch(Vector((0, 0, -0.3)), Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), 1)).normalized(),
+           LEN[3], 0.022 * h, 3)
+    # Laub: Blattflächen zufällig orientiert in Kugeln um die Zweigpunkte
+    bm = bmesh.new()
+    rc, size = 0.065 * h, 0.017 * h
+    per = max(4, n_leaves // max(1, len(tips)))
+    for tp in tips:
+        for _ in range(per):
+            while True:
+                v = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)))
+                if v.length <= 1:
+                    break
+            pos = tp + v * rc
+            rot = Euler((rnd.uniform(0, 6.283), rnd.uniform(0, 6.283), rnd.uniform(0, 6.283))).to_matrix()
+            sz = size * rnd.uniform(0.7, 1.3)
+            bm.faces.new([bm.verts.new(pos + rot @ Vector((u * sz, w * sz, 0))) for (u, w) in LEAF])
+    me = bpy.data.meshes.new(f"Laub_{idx}")
+    bm.to_mesh(me); bm.free()
+    me.materials.append(M_LEAF)
+    c = bpy.data.collections.new(f"Baum_{idx}")
+    C_PROTO.children.link(c)
+    c.objects.link(bpy.data.objects.new(f"Aeste_{idx}", cu))
+    c.objects.link(bpy.data.objects.new(f"Laub_{idx}", me))
+    top = max(q.z for q in tips) + rc
+    return c, top
+
+
+C_PROTO = bpy.data.collections.new("Baum_Prototypen")
+scene.collection.children.link(C_PROTO)
+bpy.context.view_layer.layer_collection.children[C_PROTO.name].exclude = True
+PROTOS = [tree_proto(i, 100 + i, spread=sp) for i, sp in enumerate((1.0, 0.85, 1.15, 0.9, 1.05))]
+rnd_place = random.Random(66)
 
 
 def tree(x, y, h):
-    """Laubbaum: konischer, leicht schiefer Stamm + Krone aus 10–16 verformten Laubballen."""
-    r = h * 0.30
-    zc = Z_GROUND + h * 0.62                     # Kronenmitte
-    bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=h * 0.03, radius2=h * 0.012, depth=h * 0.7,
-                                    location=(x, y, Z_GROUND + h * 0.35))
-    st = bpy.context.object; st.data.materials.append(M_BARK)
-    st.rotation_euler = (random.uniform(-0.04, 0.04), random.uniform(-0.04, 0.04), 0)
-    parts = [st]
-    for _ in range(random.randint(10, 16)):
-        while True:                              # Punkt im Kronen-Ellipsoid
-            v = Vector((random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-1, 1)))
-            if v.length <= 1:
-                break
-        rr = r * random.uniform(0.32, 0.5)
-        loc = (x + v.x * r * 0.8, y + v.y * r * 0.8, zc + v.z * r * 0.75)
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=rr, location=loc)
-        k = bpy.context.object
-        k.scale = (random.uniform(0.85, 1.15), random.uniform(0.85, 1.15), random.uniform(0.7, 0.95))
-        d = k.modifiers.new("Blattwerk", 'DISPLACE'); d.texture = tex; d.strength = rr * 0.55
-        d.texture_coords = 'GLOBAL'
-        k.data.materials.append(M_LEAF)
-        bpy.ops.object.shade_smooth()
-        parts.append(k)
-    for p in parts:
-        for c in p.users_collection:
-            c.objects.unlink(p)
-        C_ENV.objects.link(p)
+    c, top = rnd_place.choice(PROTOS)
+    e = bpy.data.objects.new("Baum", None)
+    e.instance_type = 'COLLECTION'
+    e.instance_collection = c
+    e.location = (x, y, Z_GROUND)
+    k = h / top
+    e.scale = (k * rnd_place.uniform(0.9, 1.1), k * rnd_place.uniform(0.9, 1.1), k)
+    e.rotation_euler = (0, 0, rnd_place.uniform(0, 2 * math.pi))
+    C_ENV.objects.link(e)
 
 
 # Bäume hinter dem Haus (vom Betrachter aus: Norden und Osten), dazu einzelne seitlich
@@ -174,6 +361,15 @@ for i in range(18):                          # seitliche Kulisse
         spots.append((random.uniform(-10, L + 40), W + random.uniform(45, 90), random.uniform(9, 17)))
 spots += [(L + 32, -30, 13), (-8, -8, 10.5)] if VIEW == "no" else [(-42, W + 30, 13), (L + 10, W + 16, 10.5)]
 spots = [q for q in spots if (Vector((q[0], q[1], CAM_LOC.z)) - CAM_LOC).length > 14]
+# Baumreihen am Horizont (gegen die gerade Rasenkante), nicht in Richtung der Sonne
+sun_dir = Vector((math.cos(A), -math.sin(A)))
+for i in range(320):
+    a = random.uniform(0, 2 * math.pi)
+    v = Vector((math.cos(a), math.sin(a)))
+    if v.angle(sun_dir) < math.radians(35):
+        continue
+    rad = random.uniform(100, 220)
+    spots.append((L / 2 + rad * v.x, YC + rad * v.y, random.uniform(10, 19)))
 for x, y, h in spots:
     tree(x, y, h)
 

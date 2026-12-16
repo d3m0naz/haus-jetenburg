@@ -19,6 +19,7 @@ sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind
 | `renders/` | Cycles-Renderings aller Kameraansichten |
 | `CHANGELOG.md` | Änderungen je Version |
 | `prompt.txt` | Gesammelte Änderungswünsche an den Fassaden |
+| `renders/erker.png` | Luftbildausschnitt, Grundlage für den Erker |
 
 ## Voraussetzungen
 
@@ -45,6 +46,9 @@ blender -b -P build_house.py -- --render --eevee
 
 # Westseite mit den Grundriss-Werten statt der Foto-Vermessung (Standard: --west=foto)
 blender -b -P build_house.py -- --render --cams=Cam_West --west=plan
+
+# Erker auf der Westseite des Dachs: schlank (Standard), flach (erste Fassung) oder nein
+blender -b -P build_house.py -- --render --cams=Cam_West --erker=flach
 ```
 
 Ein kompletter Cycles-Durchlauf aller acht Ansichten dauert auf einem Apple-Silicon-Mac gut zwei Minuten.
@@ -68,7 +72,9 @@ Jede Kamera bekommt einen eigenen Sonnenstand, damit die gezeigte Fassade im Lic
 
 `render_abend_sw.py` lädt `schwen6.blend` und richtet eine Abendszene ein. Die Kamera steht in
 Augenhöhe, die Sonne knapp über dem Horizont in einem dunstigen Himmel. Dazu kommen Rasen mit
-Struktur, eine Baumkulisse und warmes Licht hinter einigen Fenstern. Das Skript speichert die Szene
+Struktur, Grashalme als Hair-Partikel im Vordergrund, eine Baumkulisse und warmes Licht hinter
+einigen Fenstern. Die Laubbäume entstehen aus fünf verzweigten Prototypen (Äste als Kurven,
+Blattbüschel an den Zweigenden), die gedreht und skaliert als Instanzen verteilt werden. Das Skript speichert die Szene
 als eigene `.blend`-Datei.
 
 ```sh
@@ -170,10 +176,31 @@ Genauigkeit und Umgang mit dem Plan:
 
 Für die Westseite lassen sich beide Varianten wählen: `--west=foto` (Standard) oder `--west=plan`.
 
+### Erker (Schleppgaube)
+
+Der Erker auf der westlichen Dachfläche ist weder im Plan noch auf den Fassadenfotos zu sehen. Lage
+und Form stammen aus dem Luftbild `renders/erker.png` (oben = Norden; Kontrolle über Schornstein und
+Dachfenster auf der Ostseite):
+
+- Schleppgaube, mittig bei x ≈ 8,4, Front 0,9 m hinter der Westwand.
+- Das Gaubendach läuft kurz unter dem First (y = 6,60) in die Dachfläche. Die Nordwange erscheint im
+  Luftbild als dunkler Keil.
+- Front und Wangen sind mit Schiefer bekleidet, Eckwinkel und Fensterbänke aus Zink.
+- Drei gleiche Fenster ohne Sprossen, 0,90 × 0,90 m, gleichmäßig verteilt. Die Fronthöhe ergibt sich
+  aus Brüstung, Fenster und Gaubendach (1,46 m über der Dachhaut).
+
+| Variante | Länge | Fenster (B × H) | Front hinter der Wand |
+|---|---|---|---|
+| `--erker=schlank` (Standard) | 6,0 m (x 5,40–11,40) | 0,90 × 0,90 m | 0,90 m |
+| `--erker=flach` (erste Fassung) | 7,0 m (x 4,90–11,90) | 1,10 × 0,90 m | 1,20 m |
+| `--erker=nein` | ohne Erker | | |
+
+Die Parameter stehen in `build_house.py` als `EK_*` (Fensterhöhe `EK_WH`, Anzahl `EK_N`, Anschluss `EK_YT`).
+
 ### Materialien und Licht
 
 - Klinker mit dunkelgrauen Fugen (prozedurale Ziegeltextur), roter Dachziegel, weiße Kunststofffenster,
-  Putzband und -faschen am Nordgiebel
+  Putzband und -faschen am Nordgiebel, Schiefer am Erker
 - Details am Hauseingang: Hausnummer 6 (weiß auf blauem Emailleschild, 10 × 10 cm) und eine schwarze Wandlaterne
 - Licht kommt aus der physikalischen Himmelstextur von Blender. Gerendert wird mit Cycles
   (384 Samples, OpenImageDenoise, AgX „Medium High Contrast").
