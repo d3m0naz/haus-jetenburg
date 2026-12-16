@@ -16,8 +16,8 @@ Arbeitsweise, Befehle, Konventionen und offene Punkte zusammen. Details zur Meth
 - Grundlagen sind ein Hausplan (PDF) und Fassadenfotos in `contrib/`. Dieses Verzeichnis ist **nur
   lokal** vorhanden und per `.gitignore` ausgeschlossen. Ebenso lokal: `docs/fotovermessung.md`
   (Werkzeuge und Rohdaten der Fotovermessung), `CLAUDE.md` (Arbeitsnotizen), `prompt.txt`.
-- Stand: Version **0.2** ist veröffentlicht (Tag `v0.2`, GitHub-Release). Danach kam die
-  Dämmerungsszene (im CHANGELOG unter „Unveröffentlicht“).
+- Stand: Version **0.3** ist veröffentlicht (Tag `v0.3`, GitHub-Release). Neue Änderungen kommen im
+  CHANGELOG unter „Unveröffentlicht“.
 
 ## Arbeitsweise mit dem Nutzer
 
@@ -68,7 +68,7 @@ blender -b jetenburg.blend -P render_abend_sw.py -- --render --view=no --zeit=da
 
 ## Git
 
-- Repo `d3m0naz/haus-jetenburg` (privat), Branch `main`, Tags `v0.1`, `v0.2` mit GitHub-Releases.
+- Repo `d3m0naz/haus-jetenburg` (privat), Branch `main`, Tags `v0.1`, `v0.2`, `v0.3` mit GitHub-Releases.
 - Commit-Identität pro Befehl setzen, **niemals eine private E-Mail-Adresse** verwenden:
   `git -c user.name=d3m0naz -c user.email=11614755+d3m0naz@users.noreply.github.com commit ...`
 - Push über die GitHub-CLI als Credential-Helper:
@@ -77,8 +77,8 @@ blender -b jetenburg.blend -P render_abend_sw.py -- --render --view=no --zeit=da
 - Committet werden `renders/*.png` und alle erzeugten `.blend`-Dateien (`jetenburg.blend`,
   `jetenburg_abend_*.blend`, `jetenburg_daemmerung_*.blend`, je bis ca. 28 MB), nicht aber `*.blend1`.
 - **Release:** Neue Änderungen im CHANGELOG unter „Unveröffentlicht“ sammeln. Für eine neue Version den
-  Abschnitt umbenennen (`## 0.3 – JJJJ-MM-TT`), annotierten Tag setzen und pushen, dann
-  `gh release create v0.3 --title "0.3" --notes-file <Abschnitt>`.
+  Abschnitt umbenennen (`## 0.4 – JJJJ-MM-TT`), annotierten Tag setzen und pushen, dann
+  `gh release create v0.4 --title "0.4" --notes-file <Abschnitt>`.
 
 ## Modell: Koordinaten und Konventionen
 

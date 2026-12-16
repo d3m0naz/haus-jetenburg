@@ -1,6 +1,9 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.3 – 2026-12-16
+
+Das Projekt heißt jetzt Haus Jetenburg. Neu sind eine Dämmerungsszene von Nordosten und eine
+Übergabedatei für andere Sprachmodelle.
 
 ### Umbenennung
 
@@ -17,10 +20,17 @@
 - Etwa jedes zweite Fenster leuchtet warm (Emission im Glas, Helligkeit je Fenster verschieden).
 - Neues Bild `renders/Daemmerung_NO.png` im README, Szene `jetenburg_daemmerung_no.blend`.
 
+### Sonstiges
+
+- `HANDOVER.md`: Übergabe an andere LLMs mit Arbeitsweise, Befehlen, Git-Konventionen, Koordinaten
+  und offenen Punkten; im README verlinkt.
+- `prompt.txt` ist aus dem Repo entfernt und wird ignoriert.
+- GitHub-Beschreibung und Topics gesetzt.
+
 ## 0.2 – 2026-12-16
 
-Süd-, Ost- und Westseite sind jetzt aus den Fotos vermessen (Pixelraster, siehe README). Neu sind der
-die Schleppgaube auf der Westseite des Dachs und zwei fotorealistische Abendszenen.
+Süd-, Ost- und Westseite sind jetzt aus den Fotos vermessen (Pixelraster, siehe README). Neu sind die
+Schleppgaube auf der Westseite des Dachs und zwei fotorealistische Abendszenen.
 
 ### Südseite
 
