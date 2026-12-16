@@ -759,8 +759,9 @@ for i, (x0, x1) in enumerate(((7.10, 7.89), (8.10, 8.89)), 1):
     mb.xprism([(v.y, v.z) for v in q], x0 + 0.06, x1 - 0.06, mi=1)
     mb.finish(C_ROOF)
 
-# Schornsteine (Schnitt A-B; Lage in x aus den Schacht-Symbolen im EG-Grundriss)
-for i, (x0, x1, y0, y1) in enumerate(((3.50, 3.90, 7.73, 8.13), (9.35, 9.75, 3.81, 4.21)), 1):
+# Schornsteine (Schnitt A-B; Lage aus den Schornstein-Symbolen im EG-Grundriss)
+#   2: Doppelzug an der Flurwand neben dem Bad (EG und DG), 0,30 x 0,61 m
+for i, (x0, x1, y0, y1) in enumerate(((3.50, 3.90, 7.73, 8.13), (13.43, 13.73, 3.41, 4.02)), 1):
     mb = MB(f"Schornstein_{i}", [M_BRICK, M_CONCRETE])
     mb.wbox(x0, x1, y0, y1, Z_SB, 11.08)
     mb.wbox(x0 - 0.05, x1 + 0.05, y0 - 0.05, y1 + 0.05, 11.08, 11.14, mi=1)
