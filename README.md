@@ -19,6 +19,7 @@ sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind
 | `contrib/` | Grundlagen: Hausplan (PDF) und Fotos der vier Fassaden – nur lokal, per `.gitignore` ausgeschlossen |
 | `renders/` | Cycles-Renderings aller Kameraansichten |
 | `CHANGELOG.md` | Änderungen je Version |
+| `HANDOVER.md` | Übergabe an andere LLMs: Arbeitsweise, Befehle, Konventionen, offene Punkte |
 | `prompt.txt` | Gesammelte Änderungswünsche an den Fassaden |
 | `renders/erker.png` | Luftbildausschnitt, Grundlage für den Erker |
 
