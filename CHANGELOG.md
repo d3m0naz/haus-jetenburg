@@ -1,0 +1,45 @@
+# Changelog
+
+## 0.1 – 2026-12-16
+
+Erste Version des Modells. Die folgenden Einträge beschreiben die Überarbeitung der Nordseite
+(Giebel mit Hauseingang) anhand des Fotos.
+
+### Nordseite
+
+**Erdgeschoss** – Lage und Maße aus dem perspektivisch entzerrten Foto, auf etwa ±10 cm genau:
+
+- Vier Öffnungen (von links, Maße entlang der Fassade):
+
+  | Öffnung | Lage | Breite | Ausführung |
+  |---|---|---|---|
+  | Fenster links | 1,55 – 2,29 m | 0,74 m | Segmentbogen, Oberlicht, unteres Feld zweiteilig |
+  | Haustür | 3,72 – 4,73 m | 1,01 m | Segmentbogen mit verglastem Bogenfeld |
+  | Fenster Mitte | 6,07 – 7,07 m | 1,00 m | ungeteilt |
+  | Fenster rechts | 8,79 – 9,79 m | 1,00 m | ungeteilt, gleich groß wie das mittlere |
+
+- Fenster etwa 1,20 m hoch mit Brüstung bei etwa 1,30 m. Stürze und Bogenscheitel liegen auf einer
+  Linie, etwa vier Steinreihen unter dem Putzband.
+- Klinker-Rollschichten über allen Öffnungen. Bei Tür und linkem Fenster folgen sie dem Bogen.
+- Neu: Hausnummer 6 rechts neben dem Türbogen, weiße Ziffer auf blauem Emailleschild, 10 × 10 cm.
+- Neu: schwarze Wandlaterne mittig zwischen linkem Fenster und Haustür, auf Höhe des Türbogens.
+
+**1. Obergeschoss:**
+
+- Vier gleich große Fenster, 0,85 × 1,30 m, symmetrisch zur Giebelachse.
+- Fensterachsen: die mittleren bei ±0,80 m, die äußeren bei ±3,55 m (wie auf dem Foto).
+- Alle mit Segmentbogen, Putzfasche und Oberlicht.
+
+**2. Obergeschoss (Spitzboden):**
+
+- Die beiden Fenster sitzen genau über den mittleren OG-Fenstern und haben damit denselben Abstand.
+- Oberlicht ohne weitere Teilung.
+
+**Giebelspitze:**
+
+- Das kleine Fenster hat eine senkrechte Sprosse.
+
+### Behoben
+
+- Schwarze Flecken an den Rahmenecken aller Fenster und Türen. Ursache waren sich überlappende
+  Rahmenteile mit deckungsgleichen Flächen.

@@ -14,6 +14,7 @@ sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind
 | `schwen6.blend` | Vom Skript erzeugte Blender-Datei |
 | `contrib/` | Grundlagen: Hausplan (PDF) und Fotos der vier Fassaden – nur lokal, per `.gitignore` ausgeschlossen |
 | `renders/` | Cycles-Renderings aller Kameraansichten |
+| `CHANGELOG.md` | Änderungen je Version |
 | `prompt.txt` | Gesammelte Änderungswünsche an den Fassaden |
 
 ## Voraussetzungen
