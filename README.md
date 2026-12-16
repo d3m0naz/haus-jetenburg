@@ -79,7 +79,7 @@ Alle Fenster und Türen stehen in der Liste `OPENINGS` in `build_house.py`, je E
 - **Fassade**: `'N'`, `'S'` (Giebel), `'A'` (West) oder `'B'` (Ost)
 - **u0, u1**: Lage entlang der Fassade, von außen gesehen von links nach rechts
 - **z0, z1**: Brüstung bzw. Unterkante und Sturz bzw. Kämpfer
-- **Art**: `win` (Fenster), `door` (Haustür), `patio` (zweiflügelige Terrassentür), `vent` (Ochsenauge)
+- **Art**: `win` (Fenster), `door` (Haustür), `patio` (zweiflügelige Terrassentür), `vent` (Ochsenauge), `blind` (zugemauerte Öffnung)
 - **Optionen** (Auswahl):
 
   | Option | Wirkung |
@@ -87,6 +87,11 @@ Alle Fenster und Türen stehen in der Liste `OPENINGS` in `build_house.py`, je E
   | `arch` | Klinker-Stichbogen (Rollschicht) über der Öffnung |
   | `rund` | Segmentbogen als oberer Abschluss der Öffnung |
   | `surround` | Putzfasche um die Öffnung (Nordgiebel ab OG) |
+  | `stich` | Stichhöhe des Klinkerbogens in m (Standard 0,08 + 0,05 × Breite) |
+  | `halb` | Halbrund statt Kreis (nur `vent`), Unterkante auf z0 |
+  | `sturz` | gerader Klinkersturz; `True` = 10 cm hoch, eine Zahl gibt die Höhe in m an (Ost-EG: Grenadiersturz 0,24) |
+  | `kbank` | Sohlbank aus Klinker-Rollschicht |
+  | `tief` | Nischentiefe bei `blind` in m (Standard 0,04; 0 = bündig, nur Bogen bzw. Sohlbank) |
   | `mull` | senkrechter Mittelpfosten |
   | `trans` | Kämpfer mit Oberlicht |
   | `grid=(Spalten, Zeilen)` | Sprossen im unteren Glasfeld |

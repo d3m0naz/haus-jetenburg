@@ -292,6 +292,8 @@ def arc_profile(u0, u1, z_base, rise, thick, n=14):
     zc = z_base + rise - R
     a0 = math.atan2(z_base - zc, u0 - um)
     a1 = math.atan2(z_base - zc, u1 - um)
+    if a0 < 0:                                 # Halbkreis: Rundung auf -pi würde den Bogen nach unten klappen
+        a0 += 2 * math.pi
     inner = [(um + R * math.cos(a0 + (a1 - a0) * i / n), zc + R * math.sin(a0 + (a1 - a0) * i / n))
              for i in range(n + 1)]
     outer = [(um + (R + thick) * math.cos(a0 + (a1 - a0) * i / n),
@@ -306,6 +308,8 @@ def seg_arc(u0, u1, zb, rise, n=16):
     um, zc = (u0 + u1) / 2, zb + rise - R
     a0 = math.atan2(zb - zc, u0 - um)
     a1 = math.atan2(zb - zc, u1 - um)
+    if a0 < 0:
+        a0 += 2 * math.pi
     return [(um + R * math.cos(a0 + (a1 - a0) * i / n), zc + R * math.sin(a0 + (a1 - a0) * i / n))
             for i in range(n + 1)]
 
@@ -369,14 +373,18 @@ def wall_key(face, z1):
 # ---------------------------------------------------------------------------
 # Eintrag: (Fassade, u0, u1, z0, z1, Art, Optionen)
 #   Art: 'win' Fenster, 'door' Tür (Holz, Glasausschnitt oben), 'gdoor' Glastür weiß,
-#        'patio' zweiflügelige Terrassentür, 'vent' runde Lüftungsöffnung
+#        'patio' zweiflügelige Terrassentür, 'vent' runde Lüftungsöffnung (halb=True: Halbrund),
+#        'blind' zugemauerte Öffnung (Nische, tief = Nischentiefe, 0 = bündig)
 #   Optionen: arch = Stichbogen aus Klinker, surround = Putzfasche, sill = Fensterbank
+#             stich = Stichhöhe des Klinkerbogens, sturz = gerader Klinkersturz (Zahl = Höhe),
+#             kbank = Sohlbank aus Klinker-Rollschicht
 EGW = (0.90, 2.40)        # EG-Fenster Brüstung / Sturz (nicht bemaßt -> geschätzt)
 DRW = (3.40, 4.05)        # kleine Drempelfenster Traufseite
 BR3 = 3 * 0.077           # drei Steinreihen
 EGW_T = (EGW[0] - BR3, EGW[1] - BR3)   # EG-Fenster, drei Schichten tiefer
 ND = dict(mull=False, trans=False)
 NEG = (1.30, 2.50)        # Nordgiebel EG-Fenster (Foto)
+SEG_TOP = 2.20            # Sturzhöhe Süd-EG (Foto)
 NEG_TOP = 2.52            # Scheitel der Bogenöffnungen Nord-EG     # ohne jede Teilung
 OPENINGS = [
     # --- Traufseite A (West)
@@ -387,24 +395,33 @@ OPENINGS = [
     ('A', 14.20, 15.40, *EGW_T, 'win', dict(arch=True, **ND)),       # Schneiderei
     ('A', 11.01, 11.60, *DRW, 'win', dict(**ND)),                    # DG Abstellraum
     # --- Traufseite B (Ost)
-    ('B', 4.76, 6.76, *EGW, 'win', dict(arch=True, mull=True, trans=False)),     # nur vertikal geteilt
-    ('B', 7.97, 9.05, *EGW, 'win', dict(arch=True)),                 # Fenster (im Plan Tür)
-    ('B', 10.25, 11.29, *EGW_T, 'win', dict(arch=True)),             # Küche
-    ('B', 15.00, 15.85, EGW_T[1] - 1.25, EGW_T[1], 'win',
-     dict(arch=True, mull=False, trans=False, grid=(2, 3))),         # 6 Sprossenfelder
-    ('B', 8.11, 8.91, *DRW, 'win', dict(mull=True)),                 # DG, zwei Flügel
-    ('B', 10.61, 11.20, *DRW, 'win', dict()),                        # DG Zimmer
+    # Lage und Größe aus ostseite.jpeg: Fluchtpunkt aus Rohr/Traufe, Höhen über Ziegelschicht 0,077 m
+    # (Bezug Gelände), Längen projektiv über die Plan-Achsen (Kontrolle: Kopfraster 0,12–0,13 m)
+    ('B', 4.76, 6.76, 1.15, 2.20, 'win', dict(sturz=0.24, mull=True, trans=False)),   # zweiteilig, Grenadiersturz
+    ('B', 8.33, 9.05, 1.25, 2.28, 'win', dict(sturz=0.24, **ND)),     # (im Plan Tür)
+    ('B', 10.27, 11.07, 1.05, 2.09, 'win', dict(arch=True, stich=0.10, **ND)),        # Küche, drei Schichten tiefer
+    ('B', 15.03, 15.86, 1.25, 2.28, 'win',
+     dict(arch=True, stich=0.14, sill=False, kbank=True, mull=False, trans=False, grid=(2, 3))),  # 6 Sprossenfelder
+    ('B', 13.54, 14.72, 0.0, 1.80, 'blind', dict(tief=0, arch=True, stich=0.10)),     # zugemauerte Tür, Bogen sichtbar
+    ('B', 4.69, 5.74, 3.05, 3.80, 'blind', dict(kbank=True)),        # zugemauerte DG-Fenster (Nischen)
+    ('B', 7.20, 8.37, 3.05, 3.80, 'blind', dict(kbank=True)),
+    ('B', 10.80, 11.47, 3.40, 4.10, 'win', dict(mull=True, trans=False, sill=False, kbank=True)),  # DG, zweiteilig
+    ('B', 13.94, 14.50, 3.42, 4.24, 'win', dict(**ND)),              # DG
     # --- Giebel Süd (x = 0)
-    ('S', 8.60, 10.60, 0.0, 2.35, 'patio', dict(arch=True)),         # zweiflügelig, ganz verglast
-    ('S', 4.82, 6.91, 0.90, 2.35, 'win', dict(arch=True, **ND)),     # einteilig
-    ('S', 1.40, 3.40, 0.0, 2.35, 'patio', dict(arch=True)),
-    ('S', 8.485, 9.335, 4.00, 5.45, 'win', dict(arch=True, **ND)),   # OG: alle gleich, einteilig
-    ('S', 6.325, 7.175, 4.00, 5.45, 'win', dict(arch=True, **ND)),
-    ('S', 4.725, 5.575, 4.00, 5.45, 'win', dict(arch=True, **ND)),
-    ('S', 1.985, 2.835, 4.00, 5.45, 'win', dict(arch=True, **ND)),
-    ('S', 5.03, 5.68, 6.70, 7.90, 'win', dict(arch=True)),           # Spitzboden
-    ('S', 6.23, 6.88, 6.70, 7.90, 'win', dict(arch=True)),
-    ('S', YC - 0.18, YC + 0.18, 9.17, 9.53, 'vent', dict()),         # Ochsenauge
+    # Lage und Größe aus südseite.jpeg (Homographie aus Fluchtpunkten, Maßstab über Ziegelschicht 0,077 m)
+    # EG: gerade Stürze auf 2,20 m, bodentiefe Elemente zweiflügelig
+    ('S', 8.51, 10.15, 0.0, SEG_TOP, 'patio', dict(sturz=True)),   # zweiflügelig
+    ('S', 5.08, 7.22, 0.55, SEG_TOP, 'win', dict(sturz=True, **ND)),           # einteilig, tiefe Brüstung
+    ('S', 2.18, 3.79, 0.0, SEG_TOP, 'patio', dict(sturz=True)),     # zweiflügelig
+    # OG: vier gleich große Rechteckfenster mit flachem Zierbogen, symmetrisch zur Giebelachse (±0,675 / ±2,715 m)
+    ('S', YC + 2.715 - 0.375, YC + 2.715 + 0.375, 4.05, 5.45, 'win', dict(arch=True, stich=0.08, **ND)),
+    ('S', YC + 0.675 - 0.375, YC + 0.675 + 0.375, 4.05, 5.45, 'win', dict(arch=True, stich=0.08, **ND)),
+    ('S', YC - 0.675 - 0.375, YC - 0.675 + 0.375, 4.05, 5.45, 'win', dict(arch=True, stich=0.08, **ND)),
+    ('S', YC - 2.715 - 0.375, YC - 2.715 + 0.375, 4.05, 5.45, 'win', dict(arch=True, stich=0.08, **ND)),
+    # Spitzboden: Achsen ±0,60 m, Rechteckfenster mit flachem Zierbogen
+    ('S', YC - 0.90, YC - 0.30, 6.75, 7.75, 'win', dict(arch=True, stich=0.08, **ND)),
+    ('S', YC + 0.30, YC + 0.90, 6.75, 7.75, 'win', dict(arch=True, stich=0.08, **ND)),
+    ('S', YC - 0.22, YC + 0.22, 9.20, 9.42, 'vent', dict(halb=True)),  # Halbrund unter dem First (Foto)
     # --- Giebel Nord (x = 18.10)
     # EG nach Foto (perspektivisch entzerrt): Stürze/Scheitel ca. 4 Schichten unter dem Putzband,
     # Brüstung ca. 1,30 m; linkes Fenster und Haustür mit Segmentbogen
@@ -433,9 +450,17 @@ for (face, u0, u1, z0, z1, kind, opt) in OPENINGS:
     cut = cutters[key]
     w, h = u1 - u0, z1 - z0
     counter[face] = counter.get(face, 0) + 1
-    name = {"win": "Fenster", "door": "Tuer", "gdoor": "Tuer", "patio": "Terrassentuer", "vent": "Lueftung"}[kind]
+    name = {"win": "Fenster", "door": "Tuer", "gdoor": "Tuer", "patio": "Terrassentuer", "vent": "Lueftung", "blind": "Blende"}[kind]
     mb = MB(f"{name}_{face}_{counter[face]:02d}", [M_WHITE, M_GLASS, M_SILL, M_WOOD_DOOR, M_ARCH, M_PLASTER])
 
+    if kind == 'vent' and opt.get('halb'):     # Halbrund: Unterkante z0 = Kämpfer des Zierbogens
+        r = w / 2
+        prof = seg_arc(u0, u1, z0, r, 24)
+        cut.prism(face, prof, -0.2, t + 0.2)
+        mb.prism(face, prof, 0.15, 0.17, mi=3)
+        mb.prism(face, arc_profile(u0 - 0.06, u1 + 0.06, z0, r + 0.06, 0.12), -0.015, 0.0, mi=4)
+        mb.finish(C_OPEN)
+        continue
     if kind == 'vent':
         r = w / 2
         cut.prism(face, circle_profile((u0 + u1) / 2, (z0 + z1) / 2, r), -0.2, t + 0.2)
@@ -446,7 +471,12 @@ for (face, u0, u1, z0, z1, kind, opt) in OPENINGS:
 
     rund = opt.get('rund', False)
     rise = 0.25 * w if rund else 0.0
-    if rund:
+    if kind == 'blind':                        # flache Nische, ggf. über EG- und DG-Wand
+        d = opt.get('tief', 0.04)
+        if d > 0:
+            for k in ((face + '_EG', face + '_DG') if face in 'AB' else (face,)):
+                cutters[k].box(face, u0, u1, -0.2, d, z0, z1)
+    elif rund:
         cut.prism(face, arched_opening(u0, u1, z0, z1, rise), -0.2, t + 0.2)
     else:
         cut.box(face, u0, u1, -0.2, t + 0.2, z0, z1)
@@ -525,7 +555,15 @@ for (face, u0, u1, z0, z1, kind, opt) in OPENINGS:
         mb.box(face, u0, u1, FD0, FD1, z1 - FW, z1)
         mb.box(face, u0, u0 + FW, FD0, FD1, z0 + 0.10, z1 - FW)
         mb.box(face, u1 - FW, u1, FD0, FD1, z0 + 0.10, z1 - FW)
-        mb.box(face, um - 0.06, um + 0.06, FD0, FD1, z0 + 0.10, z1 - FW)
+        # zwei Flügel mit eigenem Flügelrahmen, Stulp in der Mitte
+        SW, za, zb = 0.075, z0 + 0.10, z1 - FW
+        for a, b in ((u0 + FW, um - 0.003), (um + 0.003, u1 - FW)):
+            mb.box(face, a, b, FD0 - 0.01, FD1 - 0.02, za, za + SW)
+            mb.box(face, a, b, FD0 - 0.01, FD1 - 0.02, zb - SW, zb)
+            mb.box(face, a, a + SW, FD0 - 0.01, FD1 - 0.02, za + SW, zb - SW)
+            mb.box(face, b - SW, b, FD0 - 0.01, FD1 - 0.02, za + SW, zb - SW)
+        zg = z0 + 1.05                         # Griff am rechten Flügel
+        mb.box(face, um + 0.02, um + 0.05, FD0 - 0.04, FD0 - 0.01, zg - 0.08, zg + 0.04, mi=2)
         mb.box(face, u0, u1, GD0, GD1, z0, z1, mi=1)
         mb.box(face, u0 - 0.15, u1 + 0.15, -0.40, 0.0, Z_GROUND - 0.05, z0, mi=2)
 
@@ -534,8 +572,15 @@ for (face, u0, u1, z0, z1, kind, opt) in OPENINGS:
         if rund:                               # Rollschicht konzentrisch zur Bogenöffnung
             mb.prism(face, arc_profile(u0, u1, z1, rise, 0.20), -0.015, 0.0, mi=4)
         else:
-            ra = 0.08 + 0.05 * w
+            ra = opt.get('stich', 0.08 + 0.05 * w)
             mb.prism(face, arc_profile(u0 - 0.06, u1 + 0.06, z1, ra, 0.20), -0.015, 0.0, mi=4)
+    # gerader Sturz: helle Klinker-Rollschicht (Süd-EG)
+    if opt.get('sturz'):
+        hs = 0.10 if opt['sturz'] is True else opt['sturz']
+        mb.box(face, u0 - 0.10, u1 + 0.10, -0.015, 0.0, z1, z1 + hs, mi=4)
+    # Sohlbank aus Klinker-Rollschicht (Ost)
+    if opt.get('kbank'):
+        mb.box(face, u0 - 0.06, u1 + 0.06, -0.08, 0.0 if kind == 'blind' else FD0, z0 - 0.16, z0, mi=4)
     # Putzfasche (Nordgiebel OG/Spitzboden)
     if opt.get('surround'):
         s = 0.13
@@ -640,7 +685,7 @@ mb.finish(C_DETAIL)
 
 # Gestufte Zierfriese am Südgiebel (Foto südseite.jpeg): zwei Klinker-Rollschichten
 mb = MB("Zierfries_Sued", [M_ARCH])
-for z in (3.55, 5.95):
+for z in (3.42, 5.95):                                 # untere Höhe nach Foto
     hb = min(YC, Z_FIRST - ROOF_T - z - 0.05)          # an Giebelkontur gekürzt
     ht = min(YC, Z_FIRST - ROOF_T - z - 0.17)
     mb.prism('S', [(YC - hb, z), (YC + hb, z), (YC + ht, z + 0.12), (YC - ht, z + 0.12)], -0.04, 0.0)
