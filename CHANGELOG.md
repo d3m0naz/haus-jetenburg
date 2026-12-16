@@ -1,5 +1,14 @@
 # Changelog
 
+## Unveröffentlicht
+
+### Dämmerungsszene
+
+- `render_abend_sw.py --zeit=daemmerung`: späte Dämmerung mit der Sonne 5° unter dem Horizont.
+- Licht von der Wandlaterne an der Haustür und von drei entfernten, nicht sichtbaren Leuchten.
+- Etwa jedes zweite Fenster leuchtet warm (Emission im Glas, Helligkeit je Fenster verschieden).
+- Neues Bild `renders/Daemmerung_NO.png` im README, Szene `schwen6_daemmerung_no.blend`.
+
 ## 0.2 – 2026-12-16
 
 Süd-, Ost- und Westseite sind jetzt aus den Fotos vermessen (Pixelraster, siehe README). Neu sind der

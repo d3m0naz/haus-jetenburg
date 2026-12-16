@@ -10,7 +10,10 @@ Aufruf:
     blender -b schwen6.blend -P render_abend_sw.py -- --render     # zusätzlich rendern
     blender -b schwen6.blend -P render_abend_sw.py -- --render --view=no   # von Nordost (Sommerabend, Sonne aus WNW)
     Optionen: --preview (wenige Samples, halbe Auflösung)
+              --zeit=abend|daemmerung (Standard abend; daemmerung: Sonne 5° unter dem Horizont,
+              Wandlaterne an, Licht von entfernten Leuchten außerhalb des Bildes)
     Ausgabe je Blick: schwen6_abend_<sw|no>.blend, renders/Abend_<SW|NO>.png
+              bei --zeit=daemmerung: schwen6_daemmerung_<sw|no>.blend, renders/Daemmerung_<SW|NO>.png
 """
 import bpy
 import bmesh
@@ -37,6 +40,11 @@ else:
     SUN_AZ, SUN_EL = 258.0, 3.5      # Abendsonne aus WSW, knapp über dem Horizont
     CAM_LOC = Vector((-14.0, W + 15.5, 1.65))
     CAM_TGT = Vector((L / 2 - 2.0, W / 2 + 1.0, 4.9))
+ZEIT = next((a.split("=", 1)[1] for a in argv if a.startswith("--zeit=")), "abend").lower()
+DUSK = ZEIT == "daemmerung"
+if DUSK:
+    SUN_EL = -5.0                     # späte (bürgerliche) Dämmerung: Sonne unter dem Horizont
+    SUN_AZ += 8.0                     # eine halbe Stunde später weiter nördlich
 
 
 def coll(name):
@@ -391,6 +399,71 @@ for name, loc, power in (("Licht_Kueche", (5.3, W - 2.0, 2.0), 350),
     C_ENV.objects.link(lo)
 
 # ---------------------------------------------------------------------------
+# Dämmerung: Wandlaterne an der Haustür (Nord) und entfernte Leuchten außerhalb des Bildes
+# ---------------------------------------------------------------------------
+def point_light(name, loc, power, color, radius, cam_visible=False):
+    ld = bpy.data.lights.new(name, 'POINT')
+    ld.energy = power
+    ld.color = color
+    ld.shadow_soft_size = radius
+    lo = bpy.data.objects.new(name, ld)
+    lo.location = loc
+    lo.visible_camera = cam_visible
+    C_ENV.objects.link(lo)
+    return lo
+
+
+if DUSK:
+    lat = bpy.data.objects.get("Wandlaterne")
+    if lat:
+        bb = [lat.matrix_world @ Vector(c) for c in lat.bound_box]
+        lc = Vector([sum(v[i] for v in bb) / 8 for i in range(3)])
+        lz = min(v.z for v in bb) + 0.42                    # Höhe Leuchtmittel im Glaskörper
+        point_light("Licht_Laterne", (lc.x, lc.y, lz), 45, (1.0, 0.62, 0.30), 0.03)
+    bulb = bpy.data.materials.get("Leuchtmittel")
+    if bulb:
+        bulb.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 60.0
+    # Straßenlaternen bzw. Hoflampen in 25–60 m Abstand, alle außerhalb des Bildausschnitts
+    fwd = (CAM_TGT - CAM_LOC); fwd.z = 0; fwd.normalize()
+    right = Vector((fwd.y, -fwd.x, 0))
+    for name, f, r, z, pw, col in (
+            ("Ferne_Leuchte_hinten", -10.0, 12.0, 5.5, 2500, (1.0, 0.70, 0.40)),   # hinter der Kamera rechts
+            ("Ferne_Leuchte_links", 22.0, -40.0, 6.0, 6000, (1.0, 0.66, 0.36)),    # links außerhalb
+            ("Ferne_Leuchte_rechts", 48.0, 42.0, 6.0, 7000, (1.0, 0.74, 0.48))):   # rechts hinter den Bäumen
+        q = CAM_LOC + fwd * f + right * r
+        point_light(name, (q.x, q.y, z), pw, col, 0.4)
+    # Erleuchtete Räume: das Fensterglas ist undurchsichtig (Spiegel), deshalb leuchtet hinter etwa jedem
+    # zweiten Fenster eine warme "Gardine" als Emission im Glas, Helligkeit je Fenster verschieden.
+    glas = bpy.data.materials.get("Glas")
+    if glas:
+        lit = glas.copy(); lit.name = "Glas_beleuchtet"
+        t = lit.node_tree
+        b = t.nodes["Principled BSDF"]
+        oi = t.nodes.new("ShaderNodeObjectInfo")
+        tc = t.nodes.new("ShaderNodeTexCoord")
+        nz = t.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 4.0; nz.inputs["Detail"].default_value = 3
+        t.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+        ramp = t.nodes.new("ShaderNodeMapRange")              # Grundhelligkeit je Fenster 0,5–1,5
+        ramp.inputs["To Min"].default_value = 0.5; ramp.inputs["To Max"].default_value = 1.5
+        t.links.new(oi.outputs["Random"], ramp.inputs["Value"])
+        nm = t.nodes.new("ShaderNodeMapRange")                # Faltenwurf der Gardine
+        nm.inputs["To Min"].default_value = 0.6; nm.inputs["To Max"].default_value = 1.2
+        t.links.new(nz.outputs["Fac"], nm.inputs["Value"])
+        mul = t.nodes.new("ShaderNodeMath"); mul.operation = 'MULTIPLY'
+        t.links.new(ramp.outputs[0], mul.inputs[0]); t.links.new(nm.outputs[0], mul.inputs[1])
+        mul2 = t.nodes.new("ShaderNodeMath"); mul2.operation = 'MULTIPLY'; mul2.inputs[1].default_value = 0.7
+        t.links.new(mul.outputs[0], mul2.inputs[0])
+        b.inputs["Emission Color"].default_value = (1.0, 0.52, 0.22, 1)
+        t.links.new(mul2.outputs[0], b.inputs["Emission Strength"])
+        rl = random.Random(27)
+        for ob in bpy.data.objects:
+            if ob.type == 'MESH' and ob.name.startswith(("Fenster_", "Tuer_")) and rl.random() < 0.5:
+                for sl in ob.material_slots:
+                    if sl.material == glas:
+                        sl.link = 'OBJECT'
+                        sl.material = lit
+
+# ---------------------------------------------------------------------------
 # Kamera: Augenhöhe von Südwesten
 # ---------------------------------------------------------------------------
 CAM_NAME = "Cam_Abend_" + VIEW.upper()
@@ -419,7 +492,7 @@ scene.cycles.use_denoising = True
 scene.cycles.max_bounces = 10
 scene.render.resolution_x, scene.render.resolution_y = 1920, 1200
 scene.render.resolution_percentage = 100
-scene.view_settings.exposure = 0.2
+scene.view_settings.exposure = 2.0 if DUSK else 0.2
 for look in ('AgX - Medium High Contrast', 'Medium High Contrast'):
     try:
         scene.view_settings.look = look
@@ -430,11 +503,11 @@ if "--preview" in argv:
     scene.cycles.samples = 64
     scene.render.resolution_percentage = 50
 
-out_blend = os.path.join(ROOT, f"schwen6_abend_{VIEW}.blend")
+out_blend = os.path.join(ROOT, f"schwen6_{ZEIT}_{VIEW}.blend")
 bpy.ops.wm.save_as_mainfile(filepath=out_blend)
 print("Gespeichert:", out_blend)
 
 if "--render" in argv:
-    scene.render.filepath = os.path.join(ROOT, "renders", f"Abend_{VIEW.upper()}.png")
+    scene.render.filepath = os.path.join(ROOT, "renders", f"{ZEIT.capitalize()}_{VIEW.upper()}.png")
     bpy.ops.render.render(write_still=True)
     print("Render:", scene.render.filepath)

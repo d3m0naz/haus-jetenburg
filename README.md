@@ -15,6 +15,7 @@ sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind
 | `schwen6.blend` | Vom Skript erzeugte Blender-Datei |
 | `render_abend_sw.py` | Fotorealistische Abendszene auf Basis von `schwen6.blend` (Blick von SW oder NO) |
 | `schwen6_abend_sw.blend`, `schwen6_abend_no.blend` | Von `render_abend_sw.py` gespeicherte Abendszenen |
+| `schwen6_daemmerung_no.blend` | Dämmerungsszene von Nordosten (`--zeit=daemmerung`) |
 | `contrib/` | Grundlagen: Hausplan (PDF) und Fotos der vier Fassaden – nur lokal, per `.gitignore` ausgeschlossen |
 | `renders/` | Cycles-Renderings aller Kameraansichten |
 | `CHANGELOG.md` | Änderungen je Version |
@@ -80,14 +81,24 @@ als eigene `.blend`-Datei.
 ```sh
 blender -b schwen6.blend -P render_abend_sw.py -- --render             # von Südwesten
 blender -b schwen6.blend -P render_abend_sw.py -- --render --view=no   # von Nordosten
+blender -b schwen6.blend -P render_abend_sw.py -- --render --view=no --zeit=daemmerung   # späte Dämmerung
 ```
 
-Mit `--preview` wird mit wenigen Samples und halber Auflösung gerendert.
+Mit `--preview` wird mit wenigen Samples und halber Auflösung gerendert. Ein Bild in voller Qualität
+braucht etwa 13 Minuten.
+
+Mit `--zeit=daemmerung` steht die Sonne 5° unter dem Horizont (blaue Stunde). Licht spenden dann die
+Wandlaterne an der Haustür und drei entfernte Leuchten außerhalb des Bildes. Hinter etwa jedem zweiten
+Fenster leuchtet ein erleuchteter Raum; weil das Fensterglas im Modell undurchsichtig ist, ist das als
+warme Emission im Glas umgesetzt. Ausgabe: `renders/Daemmerung_NO.png` und `schwen6_daemmerung_no.blend`.
 
 Die Ansicht von Nordosten steht oben am Anfang dieses README.
 
 ![Abend von Südwesten](renders/Abend_SW.png)
 *Von Südwesten: Sonne aus WSW (258° / 3,5°), Streiflicht auf West- und Südseite, lange Baumschatten*
+
+![Dämmerung von Nordosten](renders/Daemmerung_NO.png)
+*Späte Dämmerung von Nordosten: Wandlaterne an der Haustür, erleuchtete Fenster, Streulicht entfernter Leuchten*
 
 ## Modell
 
