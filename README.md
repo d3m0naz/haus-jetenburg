@@ -103,6 +103,51 @@ Alle Fenster und Türen stehen in der Liste `OPENINGS` in `build_house.py`, je E
 
 Die Mauerwerksöffnungen werden mit exakten Booleschen Schnitten aus den Wänden geschnitten.
 
+### Fotovermessung (Pixelraster)
+
+Der Plan zeigt nur Grundrisse und einen Schnitt, keine Ansichten. Lage, Höhe und Art der Öffnungen
+auf Süd-, Ost- und Westseite sind deshalb aus den Fassadenfotos vermessen. Als Maßstab dient das
+Ziegelmauerwerk selbst:
+
+| Maß | Wert |
+|---|---|
+| Schicht (Stein + Fuge, senkrecht) | 0,077 m |
+| Kopf (Binder, waagerecht) | 0,125 m |
+| Läufer (waagerecht) | 0,25 m |
+
+Ablauf für eine schräg fotografierte Fassade:
+
+1. **Schichtmaß messen.** In mehreren senkrechten Bildstreifen wird der Abstand der Lagerfugen per
+   Autokorrelation des Helligkeitsprofils bestimmt (Pixel pro Schicht).
+2. **Fluchtpunkt.** Bei einer ebenen Wand ist das Schichtmaß linear in der Bildspalte x
+   (Maßstab ∝ 1/Tiefe ∝ x − xv). Die Nullstelle der Ausgleichsgeraden liefert die Spalte xv des
+   waagerechten Fluchtpunkts. Die Höhe des Horizonts ergibt sich aus dem Schnittpunkt zweier
+   Fassadenlinien, etwa Sockeloberkante und Fensterbank.
+3. **Längen.** Entlang der Wand gilt die projektive Abbildung u = a + g / (x − xv). Die zwei
+   Konstanten werden über zwei Kanten bestimmt, deren Lage im Grundriss bemaßt ist, z. B. die Laibungen
+   eines Fensters.
+   - Kontrolle 1: das Kopfraster (0,125 m) muss an der Wand wiedergefunden werden.
+   - Kontrolle 2: g · k = 0,077 · f / cos φ. Dabei ist k das Schichtmaß pro Pixel Abstand zu xv,
+     f die Brennweite in Pixeln (iPhone-Hauptkamera 26 mm KB ≈ 770 px bei 1024 px Bildhöhe) und
+     φ der Gierwinkel der Kamera.
+4. **Höhen.** Höhen werden in Schichten gezählt, jeweils mit dem örtlich gemessenen Schichtmaß, weil
+   eine geneigte Kamera das Schichtmaß auch von oben nach unten ändert. Bezugshöhe ist eine sichere
+   Kante: Sockeloberkante = OKFF ±0,00, oder eine bemaßte Höhe aus dem Schnitt. Zur Kontrolle muss der
+   Wandkopf an der Dachunterseite des Modells herauskommen.
+5. **Giebelseite (Süd).** Die Südseite ist nahezu frontal fotografiert. Dort wird eine volle
+   Homographie Fassade → Bild aus dem waagerechten und dem senkrechten Fluchtpunkt aufgestellt. Ihr
+   Maßstab wird über das Schichtmaß an mehreren Stellen geeicht.
+
+Genauigkeit und Umgang mit dem Plan:
+- Nahe Öffnungen sind auf wenige Zentimeter genau.
+- Höhen sind auf etwa ±0,15 m genau.
+- Ferne Öffnungen auf stark schrägen Fotos sind oft nur 10 px breit. Dort hängt die Länge empfindlich
+  an xv (±0,3–0,5 m).
+- Liegt das Foto innerhalb dieser Genauigkeit auf den Plan-Achsen, werden die Plan-Achsen beibehalten.
+  Aus dem Foto kommen dann Höhen, Art und Detail: Sturz, Bogen, Fensterbank, zugemauert, Teilung.
+
+Für die Westseite lassen sich beide Varianten wählen: `--west=foto` (Standard) oder `--west=plan`.
+
 ### Materialien und Licht
 
 - Klinker mit dunkelgrauen Fugen (prozedurale Ziegeltextur), roter Dachziegel, weiße Kunststofffenster,
