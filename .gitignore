@@ -2,3 +2,7 @@
 *.blend1
 __pycache__/
 contrib/
+
+# lokale Arbeitsnotizen (nicht im Repo)
+CLAUDE.md
+docs/

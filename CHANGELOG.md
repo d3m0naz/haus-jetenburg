@@ -1,5 +1,39 @@
 # Changelog
 
+## Unveröffentlicht
+
+Süd-, Ost- und Westseite sind jetzt aus den Fotos vermessen (Pixelraster, siehe README).
+
+### Südseite
+
+- Öffnungen per Homographie aus `südseite.jpeg`.
+- Gerade Stürze auf 2,20 m, bodentiefe Elemente zweiflügelig.
+- OG und Spitzboden mit Rechteckfenstern und flachem Stichbogen, Halbrund unter dem First.
+
+### Ostseite
+
+- Lage und Höhen aus `ostseite.jpeg`, die Plan-Achsen sind beibehalten.
+- EG-Fenster niedriger als im Plan, mit Grenadierstürzen.
+- Ein Sprossenfenster hat eine Klinker-Sohlbank.
+- Zugemauert sind eine Tür und zwei DG-Fenster. Neu ist ein DG-Fenster bei 14 m.
+
+### Westseite
+
+Die Werte stammen aus `westseite.jpeg`. Mit `--west=plan` gelten wieder die Grundriss-Werte.
+
+- **Fenster:** Küche (zweiflügelig) und vier weitere EG-Fenster haben eine gemeinsame Sturzhöhe von
+  2,60 m, einen geraden Sturz aus einer Ziegelreihe und eine Fensterbank.
+- **Drempel:** drei hohe Nischen dicht unter der Traufe. Das DG-Fenster ist aus dem Plan übernommen.
+- **Fallrohr:** Das Fallrohr am Südende steht etwa 2,2 m vom Giebel entfernt.
+
+### Sonstiges
+
+- Der sichtbare Schornstein sitzt jetzt auf dem Doppelzug am Bad (Lage aus dem EG-Grundriss).
+- Neue Optionen für Öffnungen:
+  - `stich`, `halb`, `sturz` (Höhe), `kbank`
+  - Art `blind` mit `tief`; mit `sill=True` bekommt auch eine Nische eine Fensterbank
+- Das README beschreibt das Pixelraster-Verfahren.
+
 ## 0.1 – 2026-12-16
 
 Erste Version des Modells. Die folgenden Einträge beschreiben die Überarbeitung der Nordseite
