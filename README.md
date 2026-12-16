@@ -2,7 +2,7 @@
 
 Prozedural erzeugtes Blender-Modell eines Klinker-Wohnhauses mit Satteldach. Modelliert ist nur die
 Außenhülle, ohne Innenwände. Die Geometrie entsteht vollständig im Skript `build_house.py`. Grundlage
-sind der Hausplan und die Fassadenfotos in `contrib/`.
+sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind nicht Teil des Repos.
 
 ![Nordseite](renders/Cam_Totale_Nord.png)
 
@@ -12,7 +12,7 @@ sind der Hausplan und die Fassadenfotos in `contrib/`.
 |---|---|
 | `build_house.py` | Baut das Modell (bmesh, Boolesche Öffnungen), setzt Licht/Kameras und rendert auf Wunsch |
 | `schwen6.blend` | Vom Skript erzeugte Blender-Datei |
-| `contrib/` | Grundlagen: Hausplan (PDF) und Fotos der vier Fassaden |
+| `contrib/` | Grundlagen: Hausplan (PDF) und Fotos der vier Fassaden – nur lokal, per `.gitignore` ausgeschlossen |
 | `renders/` | Cycles-Renderings aller Kameraansichten |
 | `prompt.txt` | Gesammelte Änderungswünsche an den Fassaden |
 
