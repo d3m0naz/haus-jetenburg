@@ -8,6 +8,7 @@ Aufruf:
     blender -b -P build_house.py                 # baut Modell, speichert schwen6.blend
     blender -b -P build_house.py -- --render     # zusätzlich Vorschau-Renderings in renders/
     blender -b -P build_house.py -- --render --cams=Cam_Totale_Nord,Cam_Totale_Sued   # nur ausgewählte Kameras
+    --west=plan stellt die Westseite auf die Grundriss-Werte zurück (Standard --west=foto, aus westseite.jpeg)
     Weitere Optionen: --eevee (schnelle Vorschau statt Cycles), --preview (Cycles, wenige Samples, halbe Auflösung)
     EEVEE-Bilder bekommen den Zusatz _eevee im Dateinamen.
 
@@ -386,14 +387,36 @@ ND = dict(mull=False, trans=False)
 NEG = (1.30, 2.50)        # Nordgiebel EG-Fenster (Foto)
 SEG_TOP = 2.20            # Sturzhöhe Süd-EG (Foto)
 NEG_TOP = 2.52            # Scheitel der Bogenöffnungen Nord-EG     # ohne jede Teilung
-OPENINGS = [
-    # --- Traufseite A (West)
+# --- Traufseite A (West): zwei Varianten, Umschalten mit --west=plan / --west=foto (Standard: foto)
+WEST = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--west=")), "foto")
+WEST_PLAN = [                 # Grundriss-Werte (Stand v0.1)
     ('A', 4.50, 6.19, *EGW, 'win', dict(arch=True, mull=True, trans=False)),     # Küche, zweiteilig
     ('A', 7.50, 8.10, 1.30, 2.40, 'win', dict(arch=True, **ND)),     # Speisekammer
     ('A', 9.09, 10.30, 1.20, 2.40, 'win', dict(arch=True, **ND)),    # Bad
     ('A', 11.29, 12.39, *EGW_T, 'win', dict(arch=True, **ND)),       # Schlafzimmer
     ('A', 14.20, 15.40, *EGW_T, 'win', dict(arch=True, **ND)),       # Schneiderei
     ('A', 11.01, 11.60, *DRW, 'win', dict(**ND)),                    # DG Abstellraum
+]
+# westseite.jpeg (Blick vom Südende nach Norden): Fluchtpunkt aus Schichtgefälle (Schichtmaß ∝ x - xv),
+# Längen projektiv über die Küche (Plan 4,50-6,19; Kontrolle: Brennweite iPhone 26 mm -> g·k passt auf 8 %),
+# die fernen Öffnungen liegen im Rahmen der Messgenauigkeit auf den Plan-Achsen -> Plan-Achsen beibehalten.
+# Höhen über Schichtzählung (0,077 m), Bezug Sockeloberkante = ±0,00 (Kontrolle: Wandkopf ≈ 4,5 m)
+WK = (1.35, 2.60)             # Küche Brüstung / Sturz; alle EG-Stürze auf einer Höhe
+ZN = dict(sturz=0.077, **ND)  # Fenster mit Sturz aus einer Ziegelreihe und Fensterbank
+WEST_FOTO = [
+    ('A', 4.50, 6.19, *WK, 'win', dict(sturz=0.077, mull=True, trans=False)),   # Küche, zweiteilig
+    ('A', 7.50, 8.10, 1.55, WK[1], 'win', ZN),     # Speisekammer
+    ('A', 9.09, 10.30, WK[0], WK[1], 'win', ZN),   # Bad
+    ('A', 11.29, 12.39, 1.20, WK[1], 'win', ZN),   # Schlafzimmer
+    ('A', 14.20, 15.40, 1.20, WK[1], 'win', ZN),   # Schneiderei
+    # Drempel: Reihe hoher Nischen dicht unter der Traufe (weiter nördlich im Traufschatten nicht erkennbar)
+    ('A', 4.33, 5.25, 3.55, 4.30, 'blind', dict(tief=0.10)),
+    ('A', 6.69, 7.29, 3.55, 4.30, 'blind', dict(tief=0.10)),
+    ('A', 8.46, 9.15, 3.55, 4.30, 'blind', dict(tief=0.10)),
+    ('A', 11.01, 11.60, 3.55, 4.30, 'win', dict(**ND)),   # DG Abstellraum: dunkel, vermutlich verglast
+]
+XP_WEST_SUED = 2.25 if WEST == "foto" else 0.30    # Fallrohr West, Südende (Foto: ca. 2,2 m vom Giebel)
+OPENINGS = (WEST_FOTO if WEST == "foto" else WEST_PLAN) + [
     # --- Traufseite B (Ost)
     # Lage und Größe aus ostseite.jpeg: Fluchtpunkt aus Rohr/Traufe, Höhen über Ziegelschicht 0,077 m
     # (Bezug Gelände), Längen projektiv über die Plan-Achsen (Kontrolle: Kopfraster 0,12–0,13 m)
@@ -581,6 +604,9 @@ for (face, u0, u1, z0, z1, kind, opt) in OPENINGS:
     # Sohlbank aus Klinker-Rollschicht (Ost)
     if opt.get('kbank'):
         mb.box(face, u0 - 0.06, u1 + 0.06, -0.08, 0.0 if kind == 'blind' else FD0, z0 - 0.16, z0, mi=4)
+    # Fensterbank in einer Nische (zugemauertes Fenster, West)
+    if kind == 'blind' and opt.get('sill'):
+        mb.box(face, u0 - 0.04, u1 + 0.04, -0.06, opt.get('tief', 0.04), z0 - 0.06, z0, mi=2)
     # Putzfasche (Nordgiebel OG/Spitzboden)
     if opt.get('surround'):
         s = 0.13
@@ -774,7 +800,7 @@ mb = MB("Dachrinnen_Fallrohre", [M_ZINC])
 zg = roof_top(ye_b) - ROOF_T + 0.10
 for yg, yw in ((ye_b - 0.08, -0.10), (ye_a + 0.08, W + 0.10)):
     mb.cyl((X0, yg, zg), (X1, yg, zg), 0.075, 12)
-    for xp in (0.30, L - 0.30):
+    for xp in ((XP_WEST_SUED if yw > W / 2 else 0.30), L - 0.30):
         mb.cyl((xp, yw, Z_GROUND), (xp, yw, zg - 0.45), 0.05, 10)
         mb.cyl((xp, yw, zg - 0.45), (xp, yg, zg - 0.05), 0.05, 10)
 mb.finish(C_DRAIN)

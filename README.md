@@ -39,6 +39,9 @@ blender -b -P build_house.py -- --render --preview
 
 # EEVEE statt Cycles (Dateien erhalten den Zusatz _eevee)
 blender -b -P build_house.py -- --render --eevee
+
+# Westseite mit den Grundriss-Werten statt der Foto-Vermessung (Standard: --west=foto)
+blender -b -P build_house.py -- --render --cams=Cam_West --west=plan
 ```
 
 Ein kompletter Cycles-Durchlauf aller acht Ansichten dauert auf einem Apple-Silicon-Mac gut zwei Minuten.
