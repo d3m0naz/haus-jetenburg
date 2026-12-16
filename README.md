@@ -12,6 +12,8 @@ sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind
 |---|---|
 | `build_house.py` | Baut das Modell (bmesh, Boolesche Öffnungen), setzt Licht/Kameras und rendert auf Wunsch |
 | `schwen6.blend` | Vom Skript erzeugte Blender-Datei |
+| `render_abend_sw.py` | Fotorealistische Abendszene auf Basis von `schwen6.blend` (Blick von SW oder NO) |
+| `schwen6_abend_sw.blend`, `schwen6_abend_no.blend` | Von `render_abend_sw.py` gespeicherte Abendszenen |
 | `contrib/` | Grundlagen: Hausplan (PDF) und Fotos der vier Fassaden – nur lokal, per `.gitignore` ausgeschlossen |
 | `renders/` | Cycles-Renderings aller Kameraansichten |
 | `CHANGELOG.md` | Änderungen je Version |
@@ -60,6 +62,26 @@ Ein kompletter Cycles-Durchlauf aller acht Ansichten dauert auf einem Apple-Sili
 | `Cam_West` | Traufseite West frontal | 255° / 26° |
 
 Jede Kamera bekommt einen eigenen Sonnenstand, damit die gezeigte Fassade im Licht liegt.
+
+### Abendszenen
+
+`render_abend_sw.py` lädt `schwen6.blend` und richtet eine Abendszene ein. Die Kamera steht in
+Augenhöhe, die Sonne knapp über dem Horizont in einem dunstigen Himmel. Dazu kommen Rasen mit
+Struktur, eine Baumkulisse und warmes Licht hinter einigen Fenstern. Das Skript speichert die Szene
+als eigene `.blend`-Datei.
+
+```sh
+blender -b schwen6.blend -P render_abend_sw.py -- --render             # von Südwesten
+blender -b schwen6.blend -P render_abend_sw.py -- --render --view=no   # von Nordosten
+```
+
+Mit `--preview` wird mit wenigen Samples und halber Auflösung gerendert.
+
+![Abend von Südwesten](renders/Abend_SW.png)
+*Von Südwesten: Sonne aus WSW (258° / 3,5°), Streiflicht auf West- und Südseite, lange Baumschatten*
+
+![Abend von Nordosten](renders/Abend_NO.png)
+*Von Nordosten: Sommerabend, Sonne aus WNW (302° / 4°) auf dem Nordgiebel, Innenlicht in den Fenstern*
 
 ## Modell
 
