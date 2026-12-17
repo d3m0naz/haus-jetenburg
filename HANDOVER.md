@@ -55,6 +55,9 @@ blender -b -P build_house.py -- --render --eevee     # EEVEE, Dateien mit Zusatz
 blender -b jetenburg.blend -P render_abend_sw.py -- --render                 # Abend von Südwesten
 blender -b jetenburg.blend -P render_abend_sw.py -- --render --view=no       # Abend von Nordosten
 blender -b jetenburg.blend -P render_abend_sw.py -- --render --view=no --zeit=daemmerung
+
+# Web-Modell (glTF) nach web/jetenburg.glb, ca. 3 s
+blender -b jetenburg.blend -P export_gltf.py -- [--gelaende=pflaster|ja|nein] [--draco=ja]
 ```
 
 - Kameras in `jetenburg.blend`: `Cam_Nord`, `Cam_Sued`, `Cam_Ost`, `Cam_West`, `Cam_Perspektive_NO`,
@@ -63,7 +66,9 @@ blender -b jetenburg.blend -P render_abend_sw.py -- --render --view=no --zeit=da
   - `build_house.py` → `jetenburg.blend`, `renders/Cam_*.png`
   - `render_abend_sw.py` → `jetenburg_<zeit>_<sw|no>.blend`, `renders/<Zeit>_<SW|NO>.png`
     (z. B. `jetenburg_abend_no.blend`, `renders/Daemmerung_NO.png`)
-- **Reihenfolge nach Modelländerungen:** erst `build_house.py`, dann die Abend-/Dämmerungsszenen neu
+  - `export_gltf.py` → `web/jetenburg.glb` (Kacheltexturen statt prozeduraler Shader, Y-up, Ursprung
+    Südostecke OKFF EG; ohne Rasen an der Geländeoberkante z = −0,12 abgeschnitten)
+- **Reihenfolge nach Modelländerungen:** erst `build_house.py`, dann `export_gltf.py` und die Abend-/Dämmerungsszenen neu
   rendern, da sie auf `jetenburg.blend` aufbauen.
 
 ## Git

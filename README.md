@@ -16,12 +16,13 @@ sind der Hausplan und die Fassadenfotos. Sie liegen lokal in `contrib/` und sind
 | `render_abend_sw.py` | Fotorealistische Abendszene auf Basis von `jetenburg.blend` (Blick von SW oder NO) |
 | `jetenburg_abend_sw.blend`, `jetenburg_abend_no.blend` | Von `render_abend_sw.py` gespeicherte Abendszenen |
 | `jetenburg_daemmerung_no.blend` | Dämmerungsszene von Nordosten (`--zeit=daemmerung`) |
+| `export_gltf.py` | Exportiert das Basismodell als glTF-Binärdatei für Websites |
+| `web/jetenburg.glb` | Von `export_gltf.py` erzeugtes Web-Modell (ca. 1,3 MB) |
 | `contrib/` | Grundlagen: Hausplan (PDF), Fotos der vier Fassaden und Luftbildausschnitt – nur lokal, per `.gitignore` ausgeschlossen |
 | `renders/` | Cycles-Renderings aller Kameraansichten |
 | `CHANGELOG.md` | Änderungen je Version |
 | `HANDOVER.md` | Übergabe an andere LLMs: Arbeitsweise, Befehle, Konventionen, offene Punkte |
 | `LICENSE` | Lizenz: Creative Commons Namensnennung 4.0 International (CC BY 4.0) |
-| `prompt.txt` | Gesammelte Änderungswünsche an den Fassaden |
 
 ## Voraussetzungen
 
@@ -54,6 +55,37 @@ blender -b -P build_house.py -- --render --cams=Cam_West --schleppgaube=flach
 ```
 
 Ein kompletter Cycles-Durchlauf aller acht Ansichten dauert auf einem Apple-Silicon-Mac gut zwei Minuten.
+
+### Web-Modell (glTF)
+
+```sh
+# nach build_house.py: web/jetenburg.glb erzeugen (ca. 3 s)
+blender -b jetenburg.blend -P export_gltf.py
+
+# Optionen
+#   --gelaende=pflaster|ja|nein   pflaster (Standard): nur Betonflächen; ja: mit Rasenfläche; nein: ohne Gelände
+#   --textur=1024                 Kantenlänge der Kacheltexturen in Pixeln
+#   --draco=ja                    Geometrie mit Draco komprimieren (braucht im Viewer einen Draco-Decoder)
+#   --out=web/jetenburg.glb       Ausgabedatei
+```
+
+- glTF kennt keine prozeduralen Shader. Klinker, Bogenklinker, Dachziegel und Schiefer werden deshalb
+  als nahtlose Kacheltexturen (ca. 2 × 2 m, Farbe JPEG, Normal-Map PNG) aus den Parametern der Ziegeltextur
+  erzeugt. Die UV-Koordinaten folgen den Weltkoordinaten wie im Shader, Fugen und Schichten liegen also wie
+  in den Renderings.
+- Ohne Rasenfläche wird alles unter der Geländeoberkante (z = −0,12 m) abgeschnitten und geschlossen
+  (Keller, Fundament).
+- Kameras und Lichter sind nicht enthalten; die Wandlaterne leuchtet über ein emittierendes Material.
+- Maßstab 1 Einheit = 1 m. glTF ist Y-up: Blender-x (Süd → Nord) bleibt x, Blender-z wird y,
+  Blender-y (Ost → West) wird −z. Der Ursprung liegt an der Südostecke auf OKFF EG.
+
+Einbinden zum Beispiel mit [`<model-viewer>`](https://modelviewer.dev/):
+
+```html
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<model-viewer src="jetenburg.glb" alt="Haus Jetenburg" camera-controls auto-rotate
+              shadow-intensity="1" style="width: 100%; height: 600px"></model-viewer>
+```
 
 ## Ansichten
 

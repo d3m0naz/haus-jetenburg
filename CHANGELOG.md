@@ -3,6 +3,10 @@
 ## Unveröffentlicht
 
 - Lizenz: Creative Commons Namensnennung 4.0 International (CC BY 4.0), Datei `LICENSE`.
+- Web-Modell: `export_gltf.py` exportiert das Basismodell als `web/jetenburg.glb` (ca. 1,3 MB,
+  10 700 Dreiecke). Kacheltexturen für Klinker, Bogenklinker, Dachziegel und Schiefer, UV-Koordinaten
+  wie im Shader; ohne Rasen wird das Modell an der Geländeoberkante abgeschnitten.
+  Schalter `--gelaende=pflaster|ja|nein`, `--textur`, `--draco`.
 - Repo ist öffentlich.
 - Das Luftbild (Rechte beim Kartenanbieter) liegt nur noch lokal in `contrib/schleppgaube.png`;
   es ist zusammen mit `prompt.txt` auch aus der Git-Historie entfernt.
